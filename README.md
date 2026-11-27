@@ -4,7 +4,7 @@ A walkable solar system. The small figure from [elemental](https://github.com/nw
 
 ## Status
 
-Early. The figure can stand, walk and jump on every planet, the Moon and Pluto, starting on Earth. Press M for the system view with every world where it is today, and pick one to fly there. Open a world by its link, for example `#/mars`, `#/Mars` or `#/499` (its JPL number). On the gas and ice giants it stands on a small platform at the cloud tops. A panel shows each world's data with units and sources, ranks it, and compares its gravity with the last world. Press / or ⌘K to search, sort and filter every body, as a list or a table, and travel to one. What each release adds is in the [changelog](CHANGELOG.md).
+Early. The figure can stand, walk and jump on every planet, the Moon and Pluto, starting on Earth. Press M for the system view with every world where it is today, and pick one to fly there. Open a world by its link, for example `#/mars`, `#/Mars` or `#/499` (its JPL number). On the gas and ice giants it stands on a small platform at the cloud tops. A panel shows each world's data with units and sources, ranks it, and compares its gravity with the last world. Press / or ⌘K to search, sort and filter every body, as a list or a table, and travel to one. Click or tap the ground to walk there, or use the on-screen joystick on a touch screen; ] and [ go to the next or previous world from the Sun, and ? lists every key. What each release adds is in the [changelog](CHANGELOG.md).
 
 ## What it will do
 

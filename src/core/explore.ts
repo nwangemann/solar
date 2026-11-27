@@ -1,5 +1,6 @@
 import { BODIES, bodyById, type Body, type BodyId } from './bodies/index.ts';
 import { formatNumber } from './worldFacts.ts';
+import { isWorldId, type WorldId } from './worlds.ts';
 
 /**
  * The explorer and the list view (ADR 11): every body as a row of the properties people
@@ -195,4 +196,19 @@ export function countLine(shown: number, total = ROWS.length): string {
   return shown === total
     ? `All ${String(total)} bodies`
     : `${String(shown)} of ${String(total)} bodies`;
+}
+
+/**
+ * Every world that can be walked, by distance from the Sun (the Moon with Earth, just after it):
+ * the order `[` and `]` step through. The Sun has no ground, so it is left out.
+ */
+export const WORLDS_OUTWARD: readonly WorldId[] = ROWS.filter((r) => isWorldId(r.id))
+  .toSorted((a, b) => (a.distance ?? 0) - (b.distance ?? 0) || a.order - b.order)
+  .map((r) => r.id as WorldId);
+
+/** The next (`step` 1) or previous (−1) world outward from `here`, wrapping round at the ends. */
+export function neighbourWorld(here: WorldId, step: 1 | -1): WorldId {
+  const n = WORLDS_OUTWARD.length;
+  const i = WORLDS_OUTWARD.indexOf(here);
+  return WORLDS_OUTWARD[(((i + step) % n) + n) % n]!;
 }

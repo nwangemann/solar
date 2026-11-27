@@ -6,6 +6,7 @@ import { speedOf, type ControllerParams, type ControllerState } from '../core/co
 import { createMotion, updateMotion } from '../core/figure.ts';
 import { createGait, stepArms, stepGait } from '../core/gait.ts';
 import { createIntent, moveIntent, takeJump, type InputState } from '../core/input.ts';
+import { steer, type Stick, type WalkTarget } from '../core/steering.ts';
 import { airLift, jumpNotice, requestJump, stepJump, type JumpState } from '../core/jump.ts';
 import {
   clampToCap,
@@ -32,6 +33,7 @@ const Y_AXIS = new Vector3(0, 1, 0);
  * heading, lean) in the body's tangent frame and `core/sphere.ts` carries it round the sphere;
  * Space jumps under the world's gravity (`core/jump.ts`), with less steering in the air;
  * `core/gait.ts` poses it as in elemental, arms up while airborne and a squash on landing.
+ * The touch joystick and a tapped walk target steer it when no key is held.
  * Only the parent group is moved and turned; on a giant the figure stays on its platform. The
  * first jump on a world posts a note comparing it with the last world (at first, with Earth;
  * on Earth, with the Moon).
@@ -41,6 +43,8 @@ export function SphereWalker({
   surface,
   jump,
   input,
+  stick,
+  target,
   look,
   cap,
 }: {
@@ -48,6 +52,9 @@ export function SphereWalker({
   surface: SurfaceState;
   jump: JumpState;
   input: InputState;
+  /** The touch joystick's deflection and the tapped walk target (`core/steering.ts`). */
+  stick: Stick;
+  target: WalkTarget;
   look: WorldLook;
   /** Keeps the figure within `maxAngle` radians of `centre` (a giant's platform), if given. */
   cap?: { centre: Vec3; maxAngle: number } | undefined;
@@ -71,6 +78,8 @@ export function SphereWalker({
     const dt = Math.min(delta, MAX_DT);
     const p = CONFIG.character;
     moveIntent(input, intent);
+    // Keys win over the joystick, which wins over a tapped walk target.
+    steer(intent, stick, target, surface, CONFIG.steering);
     if (takeJump(input)) requestJump(jump, CONFIG.jump);
     stepSurfaceWalker(surface, controller, intent, dt, jump.airborne ? airParams : p);
     if (cap) clampToCap(surface, cap.centre, cap.maxAngle);

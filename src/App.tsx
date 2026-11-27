@@ -8,6 +8,8 @@ const Scene = lazy(() => import('./scene/Scene.tsx').then((m) => ({ default: m.S
 const WorldPanel = lazy(() => import('./ui/WorldPanel.tsx'));
 // So is the explorer: its ⌘K and / keys arrive with it, just after the first paint.
 const Explorer = lazy(() => import('./ui/Explorer.tsx'));
+// And the key map, opened with ?.
+const KeyHelp = lazy(() => import('./ui/KeyHelp.tsx'));
 
 export function App() {
   return (
@@ -24,6 +26,9 @@ export function App() {
       </Suspense>
       <Suspense>
         <Explorer />
+      </Suspense>
+      <Suspense>
+        <KeyHelp />
       </Suspense>
       <NoticeLine />
       <footer className="credits">

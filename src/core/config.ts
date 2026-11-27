@@ -1,6 +1,7 @@
 import type { ControllerParams } from './controller.ts';
 import type { GaitParams } from './gait.ts';
 import type { JumpParams } from './jump.ts';
+import type { MarkerParams, SteeringParams } from './steering.ts';
 
 /**
  * Tunable values. The character's are elemental's, copied unchanged (ADR 3): the figure must
@@ -80,4 +81,17 @@ export const CONFIG = {
     focusHeight: 0.4,
     followRate: 5,
   },
+  /**
+   * Tap-to-walk and the touch joystick (see `core/steering.ts`), elemental's values: stop and
+   * slow-down distances along the surface, units; joystick travel to full speed, px, and its
+   * dead zone as a fraction of it; the tap marker's pulse length, s, and held opacity.
+   */
+  steering: {
+    arriveRadius: 0.06,
+    slowRadius: 0.6,
+    stickRadius: 48,
+    stickDeadZone: 0.12,
+    markerPulse: 0.45,
+    markerOpacity: 0.45,
+  } satisfies SteeringParams & MarkerParams,
 } as const;

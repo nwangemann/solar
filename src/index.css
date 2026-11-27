@@ -735,3 +735,169 @@ body {
     grid-row: 2;
   }
 }
+
+/* Touch joystick (scene/Joystick.tsx, elemental's): a fixed pad above "Find a world" on wider
+   touch screens, floating under the thumb on phones; only with a coarse pointer. */
+.joystick {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 4rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgb(230 237 243 / 0.25);
+  background: rgb(13 17 23 / 0.35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 150ms linear;
+}
+
+.joystick[data-active='true'] {
+  background: rgb(13 17 23 / 0.55);
+}
+
+.joystick-floating {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.joystick-floating[data-active='true'] {
+  visibility: visible;
+}
+
+.joystick-knob {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(230 237 243 / 0.75);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+/* The key map (ui/KeyHelp.tsx): a button under the title and a modal list of every key. */
+.keys-open {
+  position: fixed;
+  top: 4.25rem;
+  left: 1.25rem;
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 0.85);
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.keys-open:hover {
+  border-color: #6b7a8d;
+}
+
+.keys-open kbd,
+.keyhelp kbd {
+  padding: 0 0.35rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.25rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+.keyhelp kbd {
+  color: #e6edf3;
+}
+
+.keyhelp {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 4rem);
+  padding: 0 1.25rem 1rem;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #161b22;
+  color: #e6edf3;
+  box-shadow: 0 12px 48px rgb(0 0 0 / 0.55);
+}
+
+.keyhelp::backdrop {
+  background: rgb(1 4 9 / 0.55);
+}
+
+.keyhelp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.keyhelp-head h2 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.keyhelp-head button {
+  padding: 0.1rem 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #9da7b3;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.keyhelp h3 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9da7b3;
+}
+
+.keyhelp dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.keyhelp dl div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.keyhelp dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.keyhelp dd {
+  margin: 0;
+}
+
+.keyhelp-note {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+.keys-open:focus-visible,
+.keyhelp button:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+/* On narrow screens the world panel takes the top: the key map stays on ? alone. */
+@media (max-width: 40rem) {
+  .keys-open {
+    display: none;
+  }
+}

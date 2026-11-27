@@ -56,3 +56,6 @@ export function contrastRatio(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/** The tap-to-walk marker on the ground: elemental's warm white ring colour, drawn unlit. */
+export const TAP_MARKER_COLOR = '#fff1c9';

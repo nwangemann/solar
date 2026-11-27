@@ -67,3 +67,7 @@ The panel is DOM only and renders when the world changes, not per frame. Measure
 ## Explorer
 
 The explorer is DOM only and renders only while open. Measured 2026-11-27 in the preview pane (Apple GPU), walking on the Moon with it closed after use: 0.2 ms median, 0.7 ms p95 of frame work. Its chunk adds about 4 KB gzipped (ADR 11).
+
+## Input
+
+Tap-to-walk steers with a few dot products per frame and allocates nothing; the marker is one mesh, drawn only while a walk target is live. Measured 2026-11-27 in the preview pane (Apple GPU), walking to a tapped point on the Moon: 0.2 ms median, 0.3 ms p95 of frame work. The key map's chunk and the steering code add about 4 KB gzipped (ADR 12).

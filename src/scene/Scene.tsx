@@ -5,6 +5,8 @@ import { createController } from '../core/controller.ts';
 import { createJump, type JumpState } from '../core/jump.ts';
 import type { InputState } from '../core/input.ts';
 import { createSurface } from '../core/sphere.ts';
+import { createStick, createWalkTarget, type Stick } from '../core/steering.ts';
+import { neighbourWorld } from '../core/explore.ts';
 import { TRAVEL, dropVelocity } from '../core/travel.ts';
 import {
   PLATFORM_WALK_RADIUS,
@@ -17,13 +19,22 @@ import {
   type WorldLook,
 } from '../core/worlds.ts';
 import { bodyById, type BodyId } from '../core/bodies/index.ts';
-import { currentTrip, leaveSystem, pickWorld, subscribeTrip, takeDrop } from '../state/travel.ts';
+import {
+  currentTrip,
+  leaveSystem,
+  pickWorld,
+  subscribeTrip,
+  takeDrop,
+  travelTo,
+} from '../state/travel.ts';
 import { currentView, setView, subscribeView, systemDate } from '../state/view.ts';
 import { currentWorld, subscribeWorld } from '../state/world.ts';
+import { Joystick } from './Joystick.tsx';
 import { registerLabel } from './labels.ts';
 import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
+import { TapToWalk } from './TapToWalk.tsx';
 import { WorldSurface } from './WorldSurface.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
 
@@ -52,6 +63,7 @@ export function Scene() {
   // Made per world here, above the views, so the system view does not reset the figure.
   const walk = useMemo(() => createWalk(look), [look]);
   const input = useKeyboardInput();
+  const stick = useMemo(() => createStick(), []);
   useViewKeys();
   const where = capitalise(`on ${nameInSentence(id)}`);
   return (
@@ -67,7 +79,7 @@ export function Scene() {
         aria-label={
           view === 'system'
             ? `The solar system today, not to scale; you are on ${nameInSentence(id)}. Click a world, or Tab to its name and press Enter, to travel there. Drag or use the arrow keys to turn, the wheel or + and − to zoom, M or Escape to go back.`
-            : `${where}. Walk with W A S D or the arrow keys, hold Shift to walk slowly, press Space to jump, M for the solar system.`
+            : `${where}. Walk with W A S D or the arrow keys, or click the ground; hold Shift to walk slowly, press Space to jump, ] or [ for the next or previous world from the Sun, M for the solar system, ? for every key.`
         }
       >
         {view === 'system' ? (
@@ -75,22 +87,31 @@ export function Scene() {
             <SystemView input={input} here={id} />
           </Suspense>
         ) : (
-          <World key={id} look={look} input={input} walk={walk} />
+          <World key={id} look={look} input={input} stick={stick} walk={walk} />
         )}
       </Canvas>
       {view === 'system' && <SystemLabels here={id} />}
+      {view === 'world' && <Joystick stick={stick} />}
       <ViewHud view={view} where={nameInSentence(id)} />
     </>
   );
 }
 
-/** M switches between the world and the system view; Escape leaves the system view. */
+/**
+ * M switches between the world and the system view; Escape leaves the system view; `]` and `[`
+ * travel to the next or previous world by distance from the Sun (`WORLDS_OUTWARD`), as if it
+ * had been picked in the system view.
+ */
 function useViewKeys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTextEntry(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (e.code === 'KeyM') toggleView();
       else if (e.code === 'Escape') leaveSystem();
+      else if (e.key === ']' || e.key === '[') {
+        e.preventDefault();
+        travelTo(neighbourWorld(currentWorld(), e.key === ']' ? 1 : -1));
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -159,11 +180,12 @@ function ViewHud({ view, where }: { view: 'world' | 'system'; where: string }) {
 
 type Walk = ReturnType<typeof createWalk>;
 
-/** The figure's state on a world: where it stands and faces, its speed and its jump. */
+/** The figure's state on a world: where it stands and faces, its speed, its jump and where a tap sent it. */
 function createWalk(look: WorldLook) {
   return {
     controller: createController(0, 0),
     jump: createJump(),
+    target: createWalkTarget(),
     surface: createSurface(walkRadius(look), look.spawn.up, look.spawn.towardZ),
   };
 }
@@ -176,8 +198,18 @@ function startDrop(jump: JumpState, id: BodyId) {
 }
 
 /** One world: its lights, ground, the figure, the camera and the sky. */
-function World({ look, input, walk }: { look: WorldLook; input: InputState; walk: Walk }) {
-  const { controller, jump, surface } = walk;
+function World({
+  look,
+  input,
+  stick,
+  walk,
+}: {
+  look: WorldLook;
+  input: InputState;
+  stick: Stick;
+  walk: Walk;
+}) {
+  const { controller, jump, surface, target } = walk;
   // At the end of a trip the figure drops in from above, before the first frame is drawn.
   useLayoutEffect(() => {
     if (takeDrop(look.id)) startDrop(jump, look.id);
@@ -207,9 +239,12 @@ function World({ look, input, walk }: { look: WorldLook; input: InputState; walk
         surface={surface}
         jump={jump}
         input={input}
+        stick={stick}
+        target={target}
         look={look}
         cap={cap}
       />
+      <TapToWalk target={target} radius={surface.radius} cap={cap} />
       <SurfaceCamera surface={surface} jump={jump} />
       <Sky look={look} surface={surface} />
     </>

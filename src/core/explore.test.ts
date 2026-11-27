@@ -4,7 +4,9 @@ import {
   ROWS,
   countLine,
   explore,
+  WORLDS_OUTWARD,
   matchRank,
+  neighbourWorld,
   reading,
   readingNote,
   type Query,
@@ -129,5 +131,30 @@ describe('wording', () => {
     expect(countLine(11)).toBe('All 11 bodies');
     expect(countLine(3)).toBe('3 of 11 bodies');
     expect(countLine(0)).toBe('No body matches');
+  });
+});
+
+describe('neighbourWorld', () => {
+  it('steps through the walkable worlds by distance from the Sun, the Moon after Earth', () => {
+    expect(WORLDS_OUTWARD).toEqual([
+      'mercury',
+      'venus',
+      'earth',
+      'moon',
+      'mars',
+      'jupiter',
+      'saturn',
+      'uranus',
+      'neptune',
+      'pluto',
+    ]);
+  });
+
+  it('goes outward with ] and inward with [, wrapping at the ends', () => {
+    expect(neighbourWorld('earth', 1)).toBe('moon');
+    expect(neighbourWorld('moon', 1)).toBe('mars');
+    expect(neighbourWorld('earth', -1)).toBe('venus');
+    expect(neighbourWorld('pluto', 1)).toBe('mercury');
+    expect(neighbourWorld('mercury', -1)).toBe('pluto');
   });
 });

@@ -14,4 +14,5 @@ Each record states one decision, why it was made and what it costs. Later change
 | [8](0008-the-system-view.md)            | The system view: today's positions from astronomy-engine on a compressed, tested scale, loaded on first use.                                                  |
 | [9](0009-travel.md)                     | Travel: labels as buttons, a raised arc, a drop under the new world's gravity, reduced motion snaps, deep links in three spellings, Earth by default.         |
 | [11](0011-the-explorer.md)              | The explorer: search, filter by type and against Earth, sort by gravity, size, distance or day, as a list or a table; travel as in ADR 9; its own lazy chunk. |
+| [12](0012-input-parity.md)              | Input parity: tap-to-walk on the sphere, elemental's touch joystick, a key map on `?`, and `[` / `]` to the next or previous world from the Sun.              |
 | [10](0010-the-world-panel.md)           | The world panel: one ranked line, gravity compared with the last world, facts with units and sources, an AA-tested accent per world, its own lazy chunk.      |
