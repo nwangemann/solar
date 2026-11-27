@@ -6,7 +6,7 @@ The budget is in [standards](standards.md) and the decisions behind this page in
 
 | What                                | Budget                      | Today (2026-11-27)                 | Checked by                       |
 | ----------------------------------- | --------------------------- | ---------------------------------- | -------------------------------- |
-| JavaScript, gzipped: shell / total  | 100 / 450 KB                | 68 / 303 KB (ceilings 68 / 304 KB) | `npm run size:check` (in check)  |
+| JavaScript, gzipped: shell / total  | 100 / 450 KB                | 68 / 305 KB (ceilings 68 / 306 KB) | `npm run size:check` (in check)  |
 | Maps on arriving at a world         | 500 KB                      | 425 KB at most (the Moon)          | `texture-budget.test.ts` (check) |
 | Maps when the system view opens     | 500 KB                      | 52 KB                              | `texture-budget.test.ts` (check) |
 | All bundled maps                    | 3 MB                        | 1.3 MB                             | `texture-budget.test.ts` (check) |

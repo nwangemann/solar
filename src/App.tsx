@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { NoticeLine } from './ui/NoticeLine.tsx';
+import { SceneBoundary } from './ui/SceneBoundary.tsx';
 
 // The scene (three, React Three Fiber) is its own chunk: the DOM shell paints first and the
 // scene streams in behind it (docs/adr/0003-scene-and-bundle.md).
@@ -18,9 +19,12 @@ export function App() {
         <h1>solar</h1>
         <p>Walk the worlds of the solar system.</p>
       </main>
-      <Suspense>
-        <Scene />
-      </Suspense>
+      {/* Without WebGL the scene gives way to a notice; the panel and explorer still work. */}
+      <SceneBoundary>
+        <Suspense>
+          <Scene />
+        </Suspense>
+      </SceneBoundary>
       <Suspense>
         <WorldPanel />
       </Suspense>

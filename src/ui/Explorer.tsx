@@ -244,12 +244,14 @@ function ExplorerBody({
             ))}
           </select>
         </div>
+        {/* The name starts with the words on the button (WCAG 2.5.3, label in name). */}
         <button
           type="button"
-          aria-label={`Sort ${query.direction === 'up' ? 'ascending' : 'descending'}; switch`}
+          aria-label={`${query.direction === 'up' ? 'Low to high' : 'High to low'}, press to reverse`}
           onClick={() => set({ direction: query.direction === 'up' ? 'down' : 'up' })}
         >
-          {query.direction === 'up' ? '↑ Low to high' : '↓ High to low'}
+          <span aria-hidden="true">{query.direction === 'up' ? '↑' : '↓'}</span>{' '}
+          {query.direction === 'up' ? 'Low to high' : 'High to low'}
         </button>
         <div>
           <label htmlFor={`${base}-show`}>Compared with Earth</label>

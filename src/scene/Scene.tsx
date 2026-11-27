@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useSyncExternalStore,
+  type RefObject,
 } from 'react';
 import { CONFIG } from '../core/config.ts';
 import { createController } from '../core/controller.ts';
@@ -47,6 +48,7 @@ import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
 import { TapToWalk } from './TapToWalk.tsx';
+import { WhereaboutsProbe } from './WhereaboutsProbe.tsx';
 import { WorldSurface } from './WorldSurface.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
 
@@ -82,6 +84,8 @@ export function Scene() {
   useViewKeys();
   const where = capitalise(`on ${nameInSentence(id)}`);
   const onPerf = usePerfOverlay();
+  // The screen-reader status line: where on the world the figure is (WhereaboutsProbe).
+  const whereLine = useRef<HTMLParagraphElement>(null);
   return (
     <>
       <Canvas
@@ -103,12 +107,20 @@ export function Scene() {
             <SystemView input={input} here={id} />
           </Suspense>
         ) : (
-          <World key={id} look={look} input={input} stick={stick} walk={walk} />
+          <World
+            key={id}
+            look={look}
+            input={input}
+            stick={stick}
+            walk={walk}
+            whereLine={whereLine}
+          />
         )}
         <QualityGovernor />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
+      <p ref={whereLine} id="whereabouts" className="visually-hidden" aria-live="polite" />
       {view === 'system' && <SystemLabels here={id} />}
       {view === 'world' && <Joystick stick={stick} />}
       <ViewHud view={view} where={nameInSentence(id)} />
@@ -170,31 +182,34 @@ function toggleView() {
 function SystemLabels({ here }: { here: WorldId }) {
   const trip = useSyncExternalStore(subscribeTrip, currentTrip);
   return (
-    <ul className="system-labels" aria-label="Worlds">
-      {LABELLED.map((id) => {
-        const name = bodyById(id)?.name ?? id;
-        const label =
-          id === 'sun'
-            ? 'The Sun: why there is no landing'
-            : id === here
-              ? `${name}: you are here; go back`
-              : `Travel to ${nameInSentence(id)}`;
-        return (
-          <li key={id} ref={(el) => registerLabel(id, el)} data-hidden="">
-            <button
-              type="button"
-              aria-label={label}
-              aria-disabled={trip ? true : undefined}
-              data-here={id === here ? '' : undefined}
-              data-to={trip?.to === id ? '' : undefined}
-              onClick={() => pickWorld(id)}
-            >
-              {name}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    // A landmark of its own, so everything on the page sits in one (axe `region`).
+    <nav className="system-labels" aria-label="Worlds">
+      <ul>
+        {LABELLED.map((id) => {
+          const name = bodyById(id)?.name ?? id;
+          const label =
+            id === 'sun'
+              ? 'The Sun: why there is no landing'
+              : id === here
+                ? `${name}: you are here; go back`
+                : `Travel to ${nameInSentence(id)}`;
+          return (
+            <li key={id} ref={(el) => registerLabel(id, el)} data-hidden="">
+              <button
+                type="button"
+                aria-label={label}
+                aria-disabled={trip ? true : undefined}
+                data-here={id === here ? '' : undefined}
+                data-to={trip?.to === id ? '' : undefined}
+                onClick={() => pickWorld(id)}
+              >
+                {name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -203,7 +218,7 @@ const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', y
 /** The view switch, and in the system view what it shows and that it is not to scale. */
 function ViewHud({ view, where }: { view: 'world' | 'system'; where: string }) {
   return (
-    <div className="view-hud">
+    <section className="view-hud" aria-label="View">
       <button type="button" onClick={toggleView} aria-keyshortcuts="M">
         {view === 'system' ? `Back to ${where}` : 'Solar system'}
         <kbd>M</kbd>
@@ -214,7 +229,7 @@ function ViewHud({ view, where }: { view: 'world' | 'system'; where: string }) {
           enlarged.
         </p>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -237,17 +252,19 @@ function startDrop(jump: JumpState, id: BodyId) {
   jump.velocity = dropVelocity(gravityOf(id), CONFIG.jump.metresPerUnit);
 }
 
-/** One world: its lights, ground, the figure, the camera and the sky. */
+/** One world: its lights, ground, the figure, the camera and the sky, and where the figure is in words. */
 function World({
   look,
   input,
   stick,
   walk,
+  whereLine,
 }: {
   look: WorldLook;
   input: InputState;
   stick: Stick;
   walk: Walk;
+  whereLine: RefObject<HTMLParagraphElement | null>;
 }) {
   const { controller, jump, surface, target } = walk;
   // At the end of a trip the figure drops in from above, before the first frame is drawn.
@@ -284,6 +301,12 @@ function World({
         target={target}
         look={look}
         cap={cap}
+      />
+      <WhereaboutsProbe
+        surface={surface}
+        controller={controller}
+        where={nameInSentence(look.id)}
+        line={whereLine}
       />
       <TapToWalk target={target} radius={surface.radius} cap={cap} />
       <SurfaceCamera surface={surface} jump={jump} />
