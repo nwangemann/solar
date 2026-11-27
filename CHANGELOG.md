@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Performance: the scene lowers its resolution a step at a time if frames run slow and raises it again when there is room; `?perf` shows draw calls and frame times. Reduced motion now also stops the system view's camera from gliding, and a change to the setting applies without a reload. The figure can walk about half a second after the page starts loading on a fast connection.
 - Walk by pointing: click or tap the ground and the figure walks there, the long way round a world if need be, with a ring marking the spot. On a touch screen a joystick steers (on a phone it appears under your thumb). ] and [ travel to the next or previous world outward from the Sun. ? lists every key.
 - The explorer: press / or ⌘K (Ctrl+K), or "Find a world", to search every body by name or kind, filter by type and by how its gravity, size, distance from the Sun or day length compares with Earth's, sort by any of them, and press Enter to travel there. The same results show as a plain table of every body with units and the source, sortable by heading.
 - The world panel opens on every landing: the world's name and place, one line on where it stands ("Largest planet", "Earth's only moon"), its gravity compared with the world you came from ("Gravity 0.38× Earth"), an overview, and every property with its unit and source, in the world's own colour. I closes and reopens it. On the giants it says there is no ground.

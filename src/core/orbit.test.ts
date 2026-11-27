@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ORBIT_LIMITS, createOrbit, orbitEye, stepOrbit, turnOrbit, zoomOrbit } from './orbit.ts';
+import {
+  ORBIT_LIMITS,
+  ORBIT_SNAP,
+  createOrbit,
+  orbitEye,
+  stepOrbit,
+  turnOrbit,
+  zoomOrbit,
+} from './orbit.ts';
 
 describe('orbit camera', () => {
   it('sits at its distance from the target, above it by the pitch', () => {
@@ -35,5 +43,15 @@ describe('orbit camera', () => {
     for (let i = 0; i < 300; i++) stepOrbit(a, 1 / 60);
     expect(a.yaw).toBeCloseTo(1, 6);
     expect(a.distance).toBeCloseTo(50, 4);
+  });
+
+  it('goes straight to its goal without easing under reduced motion', () => {
+    const s = createOrbit(0, 0.5, 100);
+    turnOrbit(s, 1, 0.3);
+    zoomOrbit(s, 0.5);
+    stepOrbit(s, 1 / 60, ORBIT_SNAP);
+    expect(s.yaw).toBe(1);
+    expect(s.pitch).toBeCloseTo(0.8, 12);
+    expect(s.distance).toBeCloseTo(50, 9);
   });
 });

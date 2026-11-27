@@ -23,6 +23,9 @@ export const ORBIT_LIMITS: OrbitLimits = {
   rate: 8,
 };
 
+/** The same limits with no easing: under reduced motion the camera goes straight to its goal. */
+export const ORBIT_SNAP: OrbitLimits = { ...ORBIT_LIMITS, rate: Infinity };
+
 export interface OrbitState {
   yaw: number;
   pitch: number;

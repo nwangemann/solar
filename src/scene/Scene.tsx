@@ -1,5 +1,14 @@
 import { Canvas } from '@react-three/fiber';
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { CONFIG } from '../core/config.ts';
 import { createController } from '../core/controller.ts';
 import { createJump, type JumpState } from '../core/jump.ts';
@@ -29,8 +38,11 @@ import {
 } from '../state/travel.ts';
 import { currentView, setView, subscribeView, systemDate } from '../state/view.ts';
 import { currentWorld, subscribeWorld } from '../state/world.ts';
+import { FirstMove } from './FirstMove.tsx';
 import { Joystick } from './Joystick.tsx';
 import { registerLabel } from './labels.ts';
+import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
+import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
@@ -43,6 +55,9 @@ const SystemView = lazy(() => import('./SystemView.tsx'));
 
 /** Distance of the Sun light from the centre; only its direction matters. */
 const SUN_LIGHT_DISTANCE = 20;
+
+/** `?perf` shows draw calls and frame times over the scene (docs/performance.md). */
+const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -66,6 +81,7 @@ export function Scene() {
   const stick = useMemo(() => createStick(), []);
   useViewKeys();
   const where = capitalise(`on ${nameInSentence(id)}`);
+  const onPerf = usePerfOverlay();
   return (
     <>
       <Canvas
@@ -89,12 +105,36 @@ export function Scene() {
         ) : (
           <World key={id} look={look} input={input} stick={stick} walk={walk} />
         )}
+        <QualityGovernor />
+        {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
+      {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
       {view === 'system' && <SystemLabels here={id} />}
       {view === 'world' && <Joystick stick={stick} />}
       <ViewHud view={view} where={nameInSentence(id)} />
     </>
   );
+}
+
+/**
+ * The `?perf` overlay: draw calls, triangles, mean and p95 frame interval and the pixel ratio,
+ * written straight into an `<output>` twice a second (no React state), and onto its `data-*`
+ * attributes for scripts.
+ */
+function usePerfOverlay() {
+  const output = useRef<HTMLOutputElement>(null);
+  const report = useCallback((r: Readonly<PerfReport>) => {
+    const el = output.current;
+    if (!el) return;
+    const mean = r.meanMs.toFixed(1);
+    const p95 = r.p95Ms.toFixed(1);
+    el.textContent = `${r.calls} draw calls · ${r.triangles} tris · ${mean} ms mean · ${p95} ms p95 · ${r.dpr}× px`;
+    el.dataset.calls = String(r.calls);
+    el.dataset.mean = mean;
+    el.dataset.p95 = p95;
+    el.dataset.dpr = String(r.dpr);
+  }, []);
+  return { output, report };
 }
 
 /**
@@ -234,6 +274,7 @@ function World({
         intensity={look.light.sun}
       />
       <WorldSurface look={look} />
+      <FirstMove />
       <SphereWalker
         controller={controller}
         surface={surface}

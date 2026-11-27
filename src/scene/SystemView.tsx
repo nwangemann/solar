@@ -14,7 +14,15 @@ import { CONFIG } from '../core/config.ts';
 import { moveIntent, createIntent, type InputState } from '../core/input.ts';
 import { createMotion, updateMotion } from '../core/figure.ts';
 import { createGait, stepArms } from '../core/gait.ts';
-import { createOrbit, orbitEye, stepOrbit, turnOrbit, zoomOrbit } from '../core/orbit.ts';
+import {
+  ORBIT_LIMITS,
+  ORBIT_SNAP,
+  createOrbit,
+  orbitEye,
+  stepOrbit,
+  turnOrbit,
+  zoomOrbit,
+} from '../core/orbit.ts';
 import { SPACE_COLOR } from '../core/palette.ts';
 import { SKY_DISTANCE, createStarfield } from '../core/sky.ts';
 import type { Vec3 } from '../core/sphere.ts';
@@ -23,6 +31,7 @@ import { orbitPath, systemLayout, type SystemBody, type SystemId } from '../core
 import { arcPoint, arcPoints, arcTangent, createArc, easeInOut } from '../core/travel.ts';
 import { WORLDS, WORLD_RADIUS, isWorldId, type WorldId } from '../core/worlds.ts';
 import { arrive, currentTrip, pickWorld, subscribeTrip } from '../state/travel.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
 import { systemDate } from '../state/view.ts';
 import { Figure } from './Figure.tsx';
 import { labelElements } from './labels.ts';
@@ -452,7 +461,8 @@ function OrbitCamera({ input }: { input: InputState }) {
     moveIntent(input, s.intent);
     // Keys: left and right turn round the Sun, up and down tilt the view.
     turnOrbit(s.orbit, s.intent.x * KEY_TURN * dt, -s.intent.z * KEY_TURN * dt);
-    stepOrbit(s.orbit, dt);
+    // Wheel and key zooms glide, unless the visitor asked for less motion.
+    stepOrbit(s.orbit, dt, prefersReducedMotion() ? ORBIT_SNAP : ORBIT_LIMITS);
     orbitEye(s.orbit, s.target, s.eye);
     camera.position.set(s.eye.x, s.eye.y, s.eye.z);
     camera.lookAt(s.target.x, s.target.y, s.target.z);

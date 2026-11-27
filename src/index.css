@@ -66,6 +66,19 @@ body {
   color: #9da7b3;
 }
 
+.perf {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 2rem;
+  z-index: 1;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 60%);
+  font:
+    12px ui-monospace,
+    monospace;
+}
+
 .credits a {
   color: inherit;
 }

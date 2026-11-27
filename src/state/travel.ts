@@ -1,5 +1,6 @@
 import { bodyById, type BodyId } from '../core/bodies/index.ts';
 import { isWorldId, nameInSentence, type WorldId } from '../core/worlds.ts';
+import { prefersReducedMotion } from './motion.ts';
 import { showNotice } from './notice.ts';
 import { setView } from './view.ts';
 import { currentWorld, setWorld } from './world.ts';
@@ -33,10 +34,6 @@ export function currentTrip(): Trip | null {
 export function subscribeTrip(onChange: () => void): () => void {
   listeners.add(onChange);
   return () => listeners.delete(onChange);
-}
-
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
 /** The note for the Sun, which has no ground: why the trip stops at the system view. */

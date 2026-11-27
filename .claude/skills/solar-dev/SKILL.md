@@ -14,6 +14,7 @@ Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` 
 - `npm run dev`: dev server at http://localhost:5173.
 - `npm run check`: types, lint, formatting, unit tests, docs and bundle size. Required before finishing.
 - `npm run test:e2e`: builds, serves on port 4176 and runs the Playwright browser tests.
+- `npm run perf`: builds, serves on 4176 and measures load and frame work in Chromium on the GPU (`e2e/perf`, about a minute). Run before and after work that could cost frame time; record the numbers in `docs/performance.md`. `?perf` shows the overlay; `?quality=off` pins the pixel ratio.
 - `npx prettier --write <files>`: fixes formatting failures.
 - Lint is oxlint (`npm run lint`), not ESLint: `npx eslint` downloads an unrelated ESLint and fails for lack of a config.
 

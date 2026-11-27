@@ -17,7 +17,7 @@ import {
   type MarkerLook,
   type WalkTarget,
 } from '../core/steering.ts';
-import { prefersReducedMotion } from '../state/travel.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
 
 /** Above the ground, so the marker never z-fights the surface. */
 const LIFT = 0.006;
@@ -116,7 +116,6 @@ function TapMarkerMesh({
 }) {
   const mesh = useRef<Mesh<RingGeometry, MeshBasicMaterial>>(null);
   const look = useMemo<MarkerLook>(() => ({ scale: 1, opacity: 1 }), []);
-  const reduced = useMemo(() => prefersReducedMotion(), []);
   const normal = useMemo(() => new Vector3(), []);
   const turn = useMemo(() => new Quaternion(), []);
   const geometry = useMemo(() => new RingGeometry(INNER, OUTER, 32), []);
@@ -144,7 +143,7 @@ function TapMarkerMesh({
     const live = stepTapMarker(marker, target, dt);
     m.visible = live;
     if (!live) return;
-    tapMarkerLook(marker.age, CONFIG.steering, reduced, look);
+    tapMarkerLook(marker.age, CONFIG.steering, prefersReducedMotion(), look);
     normal.set(marker.x, marker.y, marker.z);
     m.position.copy(normal).multiplyScalar(radius + LIFT);
     m.quaternion.copy(turn.setFromUnitVectors(Z_AXIS, normal));
