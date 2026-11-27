@@ -121,6 +121,35 @@ export function stepSurfaceWalker(
   controller.z = 0;
 }
 
+/**
+ * Keeps the body within `maxAngle` radians of the unit vector `centre` (a round platform on a
+ * giant). Past the edge, it is carried back along the great circle toward `centre`, frame and
+ * all, so its heading stays continuous. Returns true when it was moved.
+ */
+export function clampToCap(s: SurfaceState, centre: Vec3, maxAngle: number): boolean {
+  const { up } = s;
+  const c = Math.min(1, Math.max(-1, dot(up, centre)));
+  const angle = Math.acos(c);
+  if (angle <= maxAngle) return false;
+  // Axis k = up × centre, unit; rotating about it by a positive angle moves up toward centre.
+  let kx = up.y * centre.z - up.z * centre.y;
+  let ky = up.z * centre.x - up.x * centre.z;
+  let kz = up.x * centre.y - up.y * centre.x;
+  const len = Math.hypot(kx, ky, kz);
+  if (!(len > 1e-12)) return false;
+  kx /= len;
+  ky /= len;
+  kz /= len;
+  const back = angle - maxAngle;
+  const cos = Math.cos(back);
+  const sin = Math.sin(back);
+  rotate(up, kx, ky, kz, cos, sin);
+  rotate(s.frameX, kx, ky, kz, cos, sin);
+  rotate(s.frameZ, kx, ky, kz, cos, sin);
+  orthonormalise(s);
+  return true;
+}
+
 /** Writes the body's world position (on the surface, feet at `up × radius`) into `out`. */
 export function surfacePosition(s: SurfaceState, out: Vec3, height = 0): Vec3 {
   const r = s.radius + height;

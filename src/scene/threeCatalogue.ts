@@ -41,4 +41,5 @@ export {
   Points,
   PointsMaterial,
   SphereGeometry,
+  TorusGeometry,
 } from 'three';

@@ -4,6 +4,7 @@ import { createController, stepController, type ControllerParams } from './contr
 import type { MoveIntent } from './input.ts';
 import {
   UNBOUNDED,
+  clampToCap,
   createSurface,
   frameQuaternion,
   moveOnSurface,
@@ -232,5 +233,40 @@ describe('surfacePosition and frameQuaternion', () => {
         expect(dist(applyQuat(q, local), world)).toBeLessThan(1e-12);
       }
     }
+  });
+});
+
+const angleTo = (a: Vec3, b: Vec3) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+
+describe('clampToCap', () => {
+  const TOP: Vec3 = { x: 0, y: 1, z: 0 };
+
+  it('leaves a body inside the cap alone', () => {
+    const s = createSurface(R);
+    moveOnSurface(s, 0, -1);
+    const before = { ...s.up };
+    expect(clampToCap(s, TOP, 0.25)).toBe(false);
+    expect(s.up).toEqual(before);
+  });
+
+  it('carries a body past the edge back onto it, frame and all', () => {
+    const s = createSurface(R);
+    moveOnSurface(s, 0.5, -2.5);
+    const heading = { ...s.frameZ };
+    expect(clampToCap(s, TOP, 0.25)).toBe(true);
+    expect(angleTo(s.up, TOP)).toBeCloseTo(0.25, 12);
+    // Pulled straight back along the line it walked out on, so the frame barely turns.
+    expect(angleTo(s.frameZ, heading)).toBeLessThan(0.25);
+    expect(Math.hypot(s.up.x, s.up.y, s.up.z)).toBeCloseTo(1, 12);
+  });
+
+  it('holds a body walking straight at the edge', () => {
+    const s = createSurface(R);
+    const c = createController(0, 0);
+    for (let i = 0; i < 600; i++) {
+      stepSurfaceWalker(s, c, FORWARD, 1 / 60, P);
+      clampToCap(s, TOP, 1.6 / R);
+    }
+    expect(angleTo(s.up, TOP)).toBeCloseTo(1.6 / R, 9);
   });
 });

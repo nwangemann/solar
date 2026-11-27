@@ -21,10 +21,27 @@ The raw documents the parsers are tested against are in `src/core/bodies/__fixtu
 
 ## Surface maps
 
-| Map         | Source                                                                                       | Licence                                                       | In the app                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Moon        | [Solar System Scope](https://www.solarsystemscope.com/textures/) `2k_moon.jpg` (2048 × 1024) | CC BY 4.0, credited on screen and in `THIRD_PARTY_NOTICES.md` | `public/textures/moon.webp`, 2048 × 1024                                               |
-| Earth (day) | Solar System Scope `2k_earth_daymap.jpg`                                                     | CC BY 4.0, as above                                           | `public/textures/earth.webp`, 512 × 256 (Earth is about 1.9° across in the Moon's sky) |
+All from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE), CC BY 4.0, credited on screen and in `THIRD_PARTY_NOTICES.md`. Sizes follow the texture budget in ADR 7.
+
+| Map                                           | Source file                                                          | In the app                                                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Mercury                                       | `2k_mercury.jpg`                                                     | `public/textures/mercury.webp`, 2048 × 1024                                                  |
+| Venus (surface under the clouds)              | `2k_venus_surface.jpg`                                               | `public/textures/venus.webp`, 2048 × 1024                                                    |
+| Earth (day)                                   | `2k_earth_daymap.jpg`                                                | `public/textures/earth.webp`, 2048 × 1024; `earth-small.webp`, 512 × 256, for the Moon's sky |
+| Moon                                          | `2k_moon.jpg`                                                        | `public/textures/moon.webp`, 2048 × 1024; `moon-small.webp`, 256 × 128, for Earth's sky      |
+| Mars                                          | `2k_mars.jpg`                                                        | `public/textures/mars.webp`, 2048 × 1024                                                     |
+| Jupiter, Saturn, Uranus, Neptune (cloud tops) | `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_uranus.jpg`, `2k_neptune.jpg` | `public/textures/<world>.webp`, 2048 × 1024                                                  |
+| Saturn's rings                                | `2k_saturn_ring_alpha.png` (radial strip with alpha)                 | `public/textures/saturn-rings.webp`, 1024 px wide                                            |
+
+Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. A world whose map is not bundled yet is drawn in its plain colour.
+
+## Other values in the scene
+
+| Value                                                                                                | Source                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Saturn's main rings, 74,658 km (C ring inner edge) to 136,775 km (A ring outer edge) from the centre | [NASA NSSDCA Saturnian Rings Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html), public domain |
+| Angular sizes of the Sun, Earth and the Moon in a world's sky                                        | Computed from the diameters and mean distances in `src/data/bodies.json`                                                  |
+| Sky colours by day, atmosphere glow colours, light strength                                          | Illustrative, chosen for this project; not measured and not to scale (ADR 7)                                              |
 
 NASA's public-domain maps are preferred where they can be had. The CGI Moon Kit (NASA SVS 4720) refuses downloads outside its own pages as of 2026-11-27, so the Moon uses Solar System Scope's map for now. Neither host allows scripted downloads: the source JPEGs are downloaded by hand into the git-ignored `dev/textures-src/`, and `npm run textures` converts them with `cwebp` (libwebp), skipping any source that is missing. The WebP output is committed.
 

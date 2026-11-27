@@ -7,7 +7,14 @@ import { createMotion, updateMotion } from '../core/figure.ts';
 import { createGait, stepArms, stepGait } from '../core/gait.ts';
 import { createIntent, moveIntent, takeJump, type InputState } from '../core/input.ts';
 import { airLift, jumpNotice, requestJump, stepJump, type JumpState } from '../core/jump.ts';
-import { frameQuaternion, stepSurfaceWalker, type SurfaceState } from '../core/sphere.ts';
+import {
+  clampToCap,
+  frameQuaternion,
+  stepSurfaceWalker,
+  type SurfaceState,
+  type Vec3,
+} from '../core/sphere.ts';
+import type { BodyId } from '../core/bodies/index.ts';
 import { gravityOf, nameInSentence, type WorldLook } from '../core/worlds.ts';
 import { showNotice } from '../state/notice.ts';
 import { Figure } from './Figure.tsx';
@@ -20,15 +27,15 @@ export const WALKER_FRAME_PRIORITY = -1;
 const Y_AXIS = new Vector3(0, 1, 0);
 
 /** The world each first-jump note compares with, until travel gives a "last world". */
-const REFERENCE_WORLD = 'earth';
+const referenceWorld = (id: BodyId): BodyId => (id === 'earth' ? 'moon' : 'earth');
 
 /**
  * The figure walking and jumping on a world: held keys drive `core/controller.ts` (speed,
  * heading, lean) in the body's tangent frame and `core/sphere.ts` carries it round the sphere;
  * Space jumps under the world's gravity (`core/jump.ts`), with less steering in the air;
  * `core/gait.ts` poses it as in elemental, arms up while airborne and a squash on landing.
- * Only the parent group is moved and turned. The first jump on a world posts a note comparing
- * it with Earth.
+ * Only the parent group is moved and turned; on a giant the figure stays on its platform. The
+ * first jump on a world posts a note comparing it with Earth (on Earth, with the Moon).
  */
 export function SphereWalker({
   controller,
@@ -36,12 +43,15 @@ export function SphereWalker({
   jump,
   input,
   look,
+  cap,
 }: {
   controller: ControllerState;
   surface: SurfaceState;
   jump: JumpState;
   input: InputState;
   look: WorldLook;
+  /** Keeps the figure within `maxAngle` radians of `centre` (a giant's platform), if given. */
+  cap?: { centre: Vec3; maxAngle: number } | undefined;
 }) {
   const root = useRef<Group>(null);
   const intent = useMemo(() => createIntent(), []);
@@ -64,13 +74,15 @@ export function SphereWalker({
     moveIntent(input, intent);
     if (takeJump(input)) requestJump(jump, CONFIG.jump);
     stepSurfaceWalker(surface, controller, intent, dt, jump.airborne ? airParams : p);
+    if (cap) clampToCap(surface, cap.centre, cap.maxAngle);
     stepJump(jump, gravity, dt, CONFIG.jump);
     if (jump.tookOff && !jumpedOn.current.has(look.id)) {
       jumpedOn.current.add(look.id);
+      const ref = referenceWorld(look.id);
       showNotice(
         jumpNotice(
           { name: nameInSentence(look.id), gravity },
-          { name: nameInSentence(REFERENCE_WORLD), gravity: gravityOf(REFERENCE_WORLD) },
+          { name: nameInSentence(ref), gravity: gravityOf(ref) },
         ),
       );
     }

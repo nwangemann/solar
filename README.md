@@ -4,7 +4,7 @@ A walkable solar system. The small figure from [elemental](https://github.com/nw
 
 ## Status
 
-Early. The project scaffold, tooling and docs are in place; the scene is being built. What each release adds will be in the [changelog](CHANGELOG.md).
+Early. The figure can stand, walk and jump on every planet, the Moon and Pluto. Open a world by its link, for example `#/mars` or `#/saturn`; the Moon is the default. On the gas and ice giants it stands on a small platform at the cloud tops. Travel between worlds, the system view and the data panel come next. What each release adds is in the [changelog](CHANGELOG.md).
 
 ## What it will do
 
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173 (add `#/earth`, `#/jupiter` and so on to pick a world).
 
 ## Check it
 

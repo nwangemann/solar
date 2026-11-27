@@ -15,17 +15,43 @@ const OUT_DIR = 'public/textures';
 interface Map {
   source: string;
   out: string;
-  /** Output width, px; height is half (equirectangular). */
+  /** Output width, px. */
   width: number;
+  /** Output height, px; half the width (equirectangular) unless given. 0 keeps the aspect. */
+  height?: number;
   /** WebP quality, 0–100. */
   quality: number;
 }
 
+/** A world's surface or cloud deck, walked on from close up: full 2k (docs/adr/0007). */
+const surface = (id: string, source: string, quality = 70): Map => ({
+  source,
+  out: `${id}.webp`,
+  width: 2048,
+  quality,
+});
+
 const MAPS: Map[] = [
-  // The surface the figure walks on: full 2k.
-  { source: '2k_moon.jpg', out: 'moon.webp', width: 2048, quality: 70 },
-  // Earth in the Moon's sky is about 1.9° across, a few dozen pixels: 512 px is plenty.
-  { source: '2k_earth_daymap.jpg', out: 'earth.webp', width: 512, quality: 82 },
+  surface('mercury', '2k_mercury.jpg'),
+  surface('venus', '2k_venus_surface.jpg'),
+  surface('earth', '2k_earth_daymap.jpg'),
+  surface('moon', '2k_moon.jpg'),
+  surface('mars', '2k_mars.jpg'),
+  surface('jupiter', '2k_jupiter.jpg'),
+  surface('saturn', '2k_saturn.jpg'),
+  surface('uranus', '2k_uranus.jpg'),
+  surface('neptune', '2k_neptune.jpg'),
+  // Saturn's rings: a radial strip with alpha, inner edge on the left.
+  {
+    source: '2k_saturn_ring_alpha.png',
+    out: 'saturn-rings.webp',
+    width: 1024,
+    height: 0,
+    quality: 80,
+  },
+  // Bodies in another world's sky are a few dozen pixels across: small maps are plenty.
+  { source: '2k_earth_daymap.jpg', out: 'earth-small.webp', width: 512, quality: 82 },
+  { source: '2k_moon.jpg', out: 'moon-small.webp', width: 256, quality: 82 },
 ];
 
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;
@@ -45,11 +71,13 @@ for (const m of MAPS) {
   const out = join(OUT_DIR, m.out);
   execFileSync('cwebp', [
     '-quiet',
+    // Keep the alpha exact where there is one (the rings).
+    '-exact',
     '-q',
     String(m.quality),
     '-resize',
     String(m.width),
-    String(m.width / 2),
+    String(m.height ?? m.width / 2),
     src,
     '-o',
     out,

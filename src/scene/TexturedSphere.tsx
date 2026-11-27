@@ -1,16 +1,6 @@
 import { useLoader } from '@react-three/fiber';
 import { Component, Suspense, type ReactNode } from 'react';
-import { SRGBColorSpace, TextureLoader, type Texture } from 'three';
-
-/** Loads a colour map ready for a sphere: sRGB, with some anisotropic filtering for low views. */
-class SurfaceMapLoader extends TextureLoader {
-  override load(...args: Parameters<TextureLoader['load']>): Texture<HTMLImageElement> {
-    const texture = super.load(...args);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-  }
-}
+import { SurfaceMapLoader } from './surfaceMapLoader.ts';
 
 interface Props {
   radius: number;
@@ -41,7 +31,7 @@ export function TexturedSphere({ radius, color, texture, segments, roughness = 1
 }
 
 /** A map that fails to load (offline, missing file) leaves the sphere plain instead of breaking the scene. */
-class KeepPlainOnError extends Component<
+export class KeepPlainOnError extends Component<
   { plain: ReactNode; children: ReactNode },
   { failed: boolean }
 > {

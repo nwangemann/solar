@@ -10,7 +10,7 @@ The budget is in [standards](standards.md): 60 fps on an integrated-GPU laptop (
 
 ## Measurements
 
-All on an M1 Pro in the preview pane, walking.
+All on an M1 Pro, walking: in the preview pane up to the Moon with jumps, then in headless Chromium on the GPU (the same timing script), which reads a little higher than the pane.
 
 | Scene                                        | Frame work, median | p95    | Draw calls per frame | Gzipped JS (shell / total) |
 | -------------------------------------------- | ------------------ | ------ | -------------------- | -------------------------- |
@@ -19,17 +19,23 @@ All on an M1 Pro in the preview pane, walking.
 | The Moon, untextured; stars, Sun disc, Earth | 0.6 ms             | 1.1 ms | 9                    | 67 / 258 KB                |
 | The Moon with its map; Earth mapped          | 0.3 ms             | 0.8 ms | 9                    | 67 / 258 KB                |
 | The Moon, walking and jumping                | 0.3 ms             | 0.8 ms | 9                    | 68 / 259 KB                |
+| Every world (ADR 7): the Moon, walking       | 0.6 ms             | 1.2 ms | 9                    | 68 / 262 KB                |
+| Earth: atmosphere glow, day sky, the Moon    | 0.7 ms             | 1.5 ms | 10                   | 68 / 262 KB                |
+| Jupiter: platform and edge, glow             | 1.1 ms             | 1.6 ms | 12                   | 68 / 262 KB                |
+| Saturn: platform, glow, rings                | 1.5 ms             | 2.1 ms | 14                   | 68 / 262 KB                |
 
 Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two feet: 7 meshes sharing two materials, drawn together where three can), the Moon, the stars (one `Points` object for 2,500 stars), the Sun's disc and Earth.
 
 ## Assets
 
-Maps load after the scene, each behind a plain-coloured sphere, so they never delay the first move. The Moon's map is kept at 2k because the camera is close to a small world (1k looked soft); a texture budget and a choice between WebP and KTX2 come when every world has a map.
+Maps load after the scene, each behind a plain-coloured sphere, so they never delay the first move, and a world requests only its own maps. The budget and the choice of WebP over KTX2 are in ADR 7: 2048 × 1024 for a surface the figure walks on, 256–512 px for a body in another world's sky, at most 500 KB of maps on arriving at a world and 3 MB for all of them.
 
 | File                                                       | Size   |
 | ---------------------------------------------------------- | ------ |
 | `public/textures/moon.webp` (2048 × 1024, WebP quality 70) | 400 KB |
-| `public/textures/earth.webp` (512 × 256)                   | 15 KB  |
+| `public/textures/earth.webp` (2048 × 1024, quality 70)     | 95 KB  |
+| `public/textures/earth-small.webp` (512 × 256)             | 15 KB  |
+| `public/textures/moon-small.webp` (256 × 128)              | 7 KB   |
 
 ## What keeps it cheap
 
