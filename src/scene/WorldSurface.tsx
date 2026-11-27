@@ -158,7 +158,7 @@ function radialRing(inner: number, outer: number): RingGeometry {
 }
 
 /** Saturn's main rings in its equatorial plane, true to scale with the planet. */
-function Rings({ look }: { look: WorldLook }) {
+export function Rings({ look }: { look: WorldLook }) {
   const geometry = useMemo(() => {
     const radii = ringRadii(look);
     return radii && radialRing(radii.inner, radii.outer);

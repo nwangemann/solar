@@ -31,6 +31,14 @@ const surface = (id: string, source: string, quality = 70): Map => ({
   quality,
 });
 
+/** A body's map for the system view. */
+const small = (id: string, source: string): Map => ({
+  source,
+  out: `${id}-small.webp`,
+  width: 256,
+  quality: 82,
+});
+
 const MAPS: Map[] = [
   surface('mercury', '2k_mercury.jpg'),
   surface('venus', '2k_venus_surface.jpg'),
@@ -52,6 +60,16 @@ const MAPS: Map[] = [
   // Bodies in another world's sky are a few dozen pixels across: small maps are plenty.
   { source: '2k_earth_daymap.jpg', out: 'earth-small.webp', width: 512, quality: 82 },
   { source: '2k_moon.jpg', out: 'moon-small.webp', width: 256, quality: 82 },
+  // The system view draws each body at most a few hundred pixels across (docs/adr/0008).
+  small('sun', '2k_sun.jpg'),
+  small('mercury', '2k_mercury.jpg'),
+  // Venus is seen from space by its cloud tops, not the radar map of its ground.
+  small('venus', '2k_venus_atmosphere.jpg'),
+  small('mars', '2k_mars.jpg'),
+  small('jupiter', '2k_jupiter.jpg'),
+  small('saturn', '2k_saturn.jpg'),
+  small('uranus', '2k_uranus.jpg'),
+  small('neptune', '2k_neptune.jpg'),
 ];
 
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;

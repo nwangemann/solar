@@ -1,0 +1,267 @@
+import { useFrame, useLoader, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { BufferAttribute, BufferGeometry, Quaternion, Vector3, type Group, type Mesh } from 'three';
+import { CONFIG } from '../core/config.ts';
+import { moveIntent, createIntent, type InputState } from '../core/input.ts';
+import { createOrbit, orbitEye, stepOrbit, turnOrbit, zoomOrbit } from '../core/orbit.ts';
+import { SPACE_COLOR } from '../core/palette.ts';
+import { SKY_DISTANCE, createStarfield } from '../core/sky.ts';
+import type { Vec3 } from '../core/sphere.ts';
+import { compressDistance } from '../core/scale.ts';
+import { orbitPath, systemLayout, type SystemBody, type SystemId } from '../core/system.ts';
+import { WORLDS, WORLD_RADIUS, isWorldId, type WorldId } from '../core/worlds.ts';
+import { systemDate } from '../state/view.ts';
+import { KeepPlainOnError, TexturedSphere } from './TexturedSphere.tsx';
+import { Rings } from './WorldSurface.tsx';
+import { SurfaceMapLoader } from './surfaceMapLoader.ts';
+
+/** Runs where the surface camera would; nothing else moves the camera in this view. */
+const ORBIT_FRAME_PRIORITY = -0.25;
+const ORBIT_SAMPLES = 256;
+const SUN_COLOR = '#ffd27a';
+const ORBIT_COLOR = '#5b6b80';
+const MARKER_COLOR = '#ffd166';
+const Y_UP = new Vector3(0, 1, 0);
+/** Turn rate for held arrow keys, rad/s; drag rate, rad per pixel; zoom per wheel notch. */
+const KEY_TURN = 1.2;
+const DRAG_TURN = 0.005;
+const WHEEL_ZOOM = 1.0015;
+/** The first view frames Saturn's orbit (AU) with a margin; the wheel reaches Neptune and Pluto. */
+const FRAME_AU = 10;
+const START_PITCH = (35 * Math.PI) / 180;
+
+/** A world's small map for the system view, beside its surface map. */
+const smallMap = (id: SystemId) => `textures/${id}-small.webp`;
+
+/**
+ * The system view (ADR 8): the Sun, the planets, the Moon and Pluto where they are today,
+ * computed in the browser with astronomy-engine, on a compressed scale (`core/scale.ts`), each
+ * turned to its real rotation axis, with its orbit drawn and a ring round the figure's world.
+ * Drag, the arrow keys and the wheel (or + and −) orbit the camera round the Sun.
+ */
+export default function SystemView({ input, here }: { input: InputState; here: WorldId }) {
+  const date = useMemo(() => systemDate(), []);
+  const layout = useMemo(() => systemLayout(date), [date]);
+  const earth = layout.find((b) => b.id === 'earth')!;
+  return (
+    <>
+      <color attach="background" args={[SPACE_COLOR]} />
+      <ambientLight intensity={0.12} />
+      <pointLight position={[0, 0, 0]} intensity={3} decay={0} />
+      <Stars />
+      {layout.map((b) =>
+        b.id === 'sun' ? <Sun key={b.id} body={b} /> : <Planet key={b.id} body={b} />,
+      )}
+      {layout.map(
+        (b) =>
+          b.id !== 'sun' && (
+            <Orbit
+              key={b.id}
+              id={b.id}
+              date={date}
+              centre={b.id === 'moon' ? earth.position : null}
+            />
+          ),
+      )}
+      <HereMarker body={layout.find((b) => b.id === here)!} />
+      <OrbitCamera input={input} />
+    </>
+  );
+}
+
+function usePole(north: Vec3) {
+  return useMemo(
+    () => new Quaternion().setFromUnitVectors(Y_UP, new Vector3(north.x, north.y, north.z)),
+    [north],
+  );
+}
+
+/** A world drawn at its enlarged size, pole up its real axis; Saturn keeps its rings. */
+function Planet({ body }: { body: SystemBody }) {
+  const pole = usePole(body.north);
+  const look = isWorldId(body.id) ? WORLDS[body.id] : null;
+  const p = body.position;
+  return (
+    <group position={[p.x, p.y, p.z]} quaternion={pole} scale={body.radius / WORLD_RADIUS}>
+      <TexturedSphere
+        radius={WORLD_RADIUS}
+        color={look?.color ?? '#888888'}
+        texture={smallMap(body.id)}
+        segments={[32, 24]}
+      />
+      {look?.rings && <Rings look={look} />}
+    </group>
+  );
+}
+
+/** The Sun glows by itself (unlit), with its map once one is bundled. */
+function Sun({ body }: { body: SystemBody }) {
+  const pole = usePole(body.north);
+  const plain = (
+    <mesh>
+      <sphereGeometry args={[body.radius, 48, 32]} />
+      <meshBasicMaterial color={SUN_COLOR} toneMapped={false} />
+    </mesh>
+  );
+  return (
+    <group quaternion={pole}>
+      <KeepPlainOnError plain={plain}>
+        <Suspense fallback={plain}>
+          <MappedSun radius={body.radius} />
+        </Suspense>
+      </KeepPlainOnError>
+    </group>
+  );
+}
+
+function MappedSun({ radius }: { radius: number }) {
+  const map = useLoader(SurfaceMapLoader, import.meta.env.BASE_URL + smallMap('sun'));
+  return (
+    <mesh>
+      <sphereGeometry args={[radius, 48, 32]} />
+      <meshBasicMaterial map={map} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** A body's orbit as a closed line, in the same compressed scale; the Moon's rides on Earth. */
+function Orbit({
+  id,
+  date,
+  centre,
+}: {
+  id: Exclude<SystemId, 'sun'>;
+  date: Date;
+  centre: Vec3 | null;
+}) {
+  const geometry = useMemo(() => {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(orbitPath(id, date, ORBIT_SAMPLES), 3));
+    return g;
+  }, [id, date]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <lineLoop geometry={geometry} position={centre ? [centre.x, centre.y, centre.z] : [0, 0, 0]}>
+      <lineBasicMaterial color={ORBIT_COLOR} transparent opacity={id === 'moon' ? 0.5 : 0.8} />
+    </lineLoop>
+  );
+}
+
+/** A ring that always faces the camera, round the world the figure is on, gently pulsing. */
+function HereMarker({ body }: { body: SystemBody }) {
+  const ref = useRef<Mesh>(null);
+  const r = body.radius * 1.6 + 0.35;
+  useFrame(({ camera, clock }) => {
+    const m = ref.current;
+    if (!m) return;
+    m.quaternion.copy(camera.quaternion);
+    m.scale.setScalar(1 + 0.08 * Math.sin(clock.elapsedTime * 3));
+  });
+  const p = body.position;
+  return (
+    <mesh ref={ref} position={[p.x, p.y, p.z]}>
+      <torusGeometry args={[r, 0.08, 8, 64]} />
+      <meshBasicMaterial color={MARKER_COLOR} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** A starfield centred on the camera, as on a world. */
+function Stars() {
+  const root = useRef<Group>(null);
+  const stars = useMemo(() => {
+    const field = createStarfield(2500, 1);
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(field.positions, 3));
+    g.setAttribute('color', new BufferAttribute(field.colors, 3));
+    return g;
+  }, []);
+  useEffect(() => () => stars.dispose(), [stars]);
+  useFrame(({ camera }) => root.current?.position.copy(camera.position), 0);
+  return (
+    <group ref={root}>
+      <points geometry={stars} scale={SKY_DISTANCE * 1.2} renderOrder={-1}>
+        <pointsMaterial size={1.6} sizeAttenuation={false} vertexColors depthWrite={false} />
+      </points>
+    </group>
+  );
+}
+
+/** Camera distance at which a circle of `radius` round the target fits the narrower field of view. */
+function frameDistance(radius: number, fovDeg: number, aspect: number): number {
+  const v = (fovDeg * Math.PI) / 180;
+  const h = 2 * Math.atan(Math.tan(v / 2) * aspect);
+  return radius / Math.tan(Math.min(v, h) / 2);
+}
+
+/** Drag or arrow keys turn round the Sun, the wheel or + and − zoom. */
+function OrbitCamera({ input }: { input: InputState }) {
+  const gl = useThree((s) => s.gl);
+  const aspect = useThree((s) => s.size.width / s.size.height);
+  const fov = CONFIG.camera.fov;
+  // Framed once, when the view opens.
+  const [state] = useState(() => ({
+    orbit: createOrbit(
+      0.6,
+      START_PITCH,
+      frameDistance(compressDistance(FRAME_AU) * 1.15, fov, aspect),
+    ),
+    intent: createIntent(),
+    eye: { x: 0, y: 0, z: 0 },
+    target: { x: 0, y: 0, z: 0 },
+  }));
+
+  useEffect(() => {
+    const el = gl.domElement;
+    let drag: { id: number; x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => {
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      turnOrbit(state.orbit, -(e.clientX - drag.x) * DRAG_TURN, (e.clientY - drag.y) * DRAG_TURN);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    };
+    const up = (e: PointerEvent) => {
+      if (drag?.id === e.pointerId) drag = null;
+    };
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      zoomOrbit(state.orbit, WHEEL_ZOOM ** e.deltaY);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') zoomOrbit(state.orbit, 0.8);
+      else if (e.key === '-' || e.key === '_') zoomOrbit(state.orbit, 1.25);
+    };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('keydown', key);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('wheel', wheel);
+      window.removeEventListener('keydown', key);
+    };
+  }, [gl, state]);
+
+  useFrame(({ camera }, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const s = state;
+    moveIntent(input, s.intent);
+    // Keys: left and right turn round the Sun, up and down tilt the view.
+    turnOrbit(s.orbit, s.intent.x * KEY_TURN * dt, -s.intent.z * KEY_TURN * dt);
+    stepOrbit(s.orbit, dt);
+    orbitEye(s.orbit, s.target, s.eye);
+    camera.position.set(s.eye.x, s.eye.y, s.eye.z);
+    camera.lookAt(s.target.x, s.target.y, s.target.z);
+  }, ORBIT_FRAME_PRIORITY);
+  return null;
+}

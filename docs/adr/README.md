@@ -11,3 +11,4 @@ Each record states one decision, why it was made and what it costs. Later change
 | [5](0005-a-worlds-sky-and-camera.md)    | A world's sky and camera: a camera-centred sky at true apparent sizes, a lower camera that shows the horizon.                                |
 | [6](0006-jumping-under-real-gravity.md) | Jumping under real gravity: same take-off speed everywhere, height and flight time from the data.                                            |
 | [7](0007-every-worlds-surface.md)       | Every world's surface: looks as data, air and sky colour, a platform on the giants, Saturn's rings, WebP maps on a budget, loaded per world. |
+| [8](0008-the-system-view.md)            | The system view: today's positions from astronomy-engine on a compressed, tested scale, loaded on first use.                                 |

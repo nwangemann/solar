@@ -81,3 +81,53 @@ body {
   outline: 2px solid #9fd3ff;
   outline-offset: -2px;
 }
+
+.view-hud {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100% - 2.5rem));
+  text-align: right;
+}
+
+.view-hud button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 0.85);
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.view-hud button:hover {
+  border-color: #6b7a8d;
+}
+
+.view-hud button:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.view-hud kbd {
+  padding: 0 0.35rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+.view-hud p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #9da7b3;
+}

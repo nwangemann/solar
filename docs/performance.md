@@ -32,20 +32,25 @@ Maps load after the scene, each behind a plain-coloured sphere, so they never de
 
 All 2048 × 1024 at WebP quality 70 unless noted; 1.4 MB in all. The most a world loads on arrival is 415 KB (the Moon with Earth in its sky).
 
-| File                                                    | Size   |
-| ------------------------------------------------------- | ------ |
-| `mercury.webp`                                          | 291 KB |
-| `venus.webp`                                            | 195 KB |
-| `earth.webp`                                            | 95 KB  |
-| `moon.webp`                                             | 400 KB |
-| `mars.webp`                                             | 130 KB |
-| `jupiter.webp`                                          | 72 KB  |
-| `saturn.webp`                                           | 20 KB  |
-| `uranus.webp`                                           | 6 KB   |
-| `neptune.webp`                                          | 11 KB  |
-| `saturn-rings.webp` (1024 × 63, quality 80, with alpha) | 10 KB  |
-| `earth-small.webp` (512 × 256, quality 82)              | 15 KB  |
-| `moon-small.webp` (256 × 128, quality 82)               | 7 KB   |
+| File                                                    | Size         |
+| ------------------------------------------------------- | ------------ |
+| `mercury.webp`                                          | 291 KB       |
+| `venus.webp`                                            | 195 KB       |
+| `earth.webp`                                            | 95 KB        |
+| `moon.webp`                                             | 400 KB       |
+| `mars.webp`                                             | 130 KB       |
+| `jupiter.webp`                                          | 72 KB        |
+| `saturn.webp`                                           | 20 KB        |
+| `uranus.webp`                                           | 6 KB         |
+| `neptune.webp`                                          | 11 KB        |
+| `saturn-rings.webp` (1024 × 63, quality 80, with alpha) | 10 KB        |
+| `earth-small.webp` (512 × 256, quality 82)              | 15 KB        |
+| `moon-small.webp` (256 × 128, quality 82)               | 7 KB         |
+| System view: seven `<world>-small.webp` (256 × 128)     | 20 KB in all |
+
+## System view
+
+Measured 2026-11-27 in the preview pane (Apple GPU), whole system in view: 0.4 ms median, 1.5 ms p95 of frame work. About 25 draw calls: eleven bodies, ten orbit lines, Saturn's rings, the marker and the stars. Orbits and positions are computed once when the view opens (11 bodies, 256 samples per orbit: 7–10 ms in the browser).
 
 ## What keeps it cheap
 

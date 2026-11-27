@@ -32,6 +32,9 @@ All from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE
 | Mars                                          | `2k_mars.jpg`                                                        | `public/textures/mars.webp`, 2048 × 1024                                                     |
 | Jupiter, Saturn, Uranus, Neptune (cloud tops) | `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_uranus.jpg`, `2k_neptune.jpg` | `public/textures/<world>.webp`, 2048 × 1024                                                  |
 | Saturn's rings                                | `2k_saturn_ring_alpha.png` (radial strip with alpha)                 | `public/textures/saturn-rings.webp`, 1024 px wide                                            |
+| Venus from space (cloud tops)                 | `2k_venus_atmosphere.jpg`                                            | `public/textures/venus-small.webp`, 256 × 128, for the system view                           |
+| System view                                   | the planets' maps above                                              | `public/textures/<world>-small.webp`, 256 × 128 (Earth's 512 × 256), 0–6 KB each             |
+| Sun                                           | `2k_sun.jpg` (not downloaded yet)                                    | `public/textures/sun-small.webp`, 256 × 128; until then the Sun is plain                     |
 
 Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. Any map that fails to load leaves its world in its plain colour.
 
@@ -49,6 +52,6 @@ Every map is equirectangular with longitude 0 at its centre, which three's spher
 
 ## Planned
 
-Positions and rotation axes for any date will come from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT), computed in the browser.
+The system view's positions and rotation axes come from [astronomy-engine](https://github.com/cosinekitty/astronomy) 2.1.19 (MIT), computed in the browser for the moment the view opens: VSOP87 for the planets, a lunar theory for the Moon, an integrated orbit for Pluto and the IAU WGCCRE 2015 rotation axes. Distances and sizes in that view are not to scale (ADR 8); directions are.
 
 Educational text is written for this project from these facts, so no text licence is inherited.
