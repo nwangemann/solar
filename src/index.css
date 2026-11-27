@@ -19,7 +19,9 @@ body {
   position: fixed;
   top: 1rem;
   left: 1.25rem;
+  /* The scene comes later in the DOM (tab order), so the title must sit above it. */
   z-index: 1;
+  pointer-events: none;
 }
 
 .hud h1 {
@@ -32,4 +34,16 @@ body {
   margin: 0.2rem 0 0;
   font-size: 0.875rem;
   color: #9da7b3;
+}
+
+.scene {
+  position: fixed !important;
+  inset: 0;
+  /* The camera will handle pinch and wheel itself; the page must not zoom or scroll. */
+  touch-action: none;
+}
+
+.scene:focus-visible {
+  outline: 2px solid #9fd3ff;
+  outline-offset: -2px;
 }

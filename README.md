@@ -16,7 +16,7 @@ The first release covers the Sun (seen from a distance), the eight planets, the 
 
 ## Stack
 
-- [three.js](https://threejs.org/) through [React Three Fiber](https://r3f.docs.pmnd.rs/) for the scene (from the next step), React 19 for the interface
+- [three.js](https://threejs.org/) through [React Three Fiber](https://r3f.docs.pmnd.rs/) for the scene, React 19 for the interface
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
 - Vitest for unit tests, Playwright for browser tests against the production build
 
