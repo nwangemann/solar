@@ -1,0 +1,32 @@
+---
+name: solar-dev
+description: Run, check and preview the solar web app. Use before running any npm or npx command in this repo, and when the preview misbehaves.
+---
+
+# Working on solar
+
+## Environment
+
+Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` folder to PATH first. On this machine that is `~/.local/node/bin` (agent shells don't load it): prefix commands with `export PATH=~/.local/node/bin:$PATH &&`.
+
+## Commands
+
+- `npm run dev`: dev server at http://localhost:5173.
+- `npm run check`: types, lint, formatting, unit tests, docs and bundle size. Required before finishing.
+- `npm run test:e2e`: builds, serves on port 4176 and runs the Playwright browser tests.
+- `npx prettier --write <files>`: fixes formatting failures.
+- Lint is oxlint (`npm run lint`), not ESLint: `npx eslint` downloads an unrelated ESLint and fails for lack of a config.
+
+## Preview pane
+
+The repo's `.claude/launch.json` defines `solar-web` on port 5176, so it does not clash with elemental (5174) or soundscape (5175), and `solar-build` (port 4177) for the production build.
+
+If `preview_start` fails with "Port 5176 is already in use", another session's server is serving this folder: open `http://localhost:5176/` with `preview_start {url}` instead.
+
+The preview pane runs `requestAnimationFrame` at about 30 Hz, so a frame-interval readout shows about 30 ms whatever the scene costs. Measure the scene's own frame work by timing each rAF callback with `gl.finish()` from the page's console.
+
+## Gotchas
+
+- Prettier realigns markdown tables. A scripted edit that matches an old row text silently does nothing; find the row by its first cell, then run Prettier. `docs:check` catches a missing dependency row at commit time.
+- Scripts run with Node 24's built-in TypeScript support, so imports inside `src/core` use explicit `.ts` extensions.
+- Commits run `npm run check` in the Husky hook, so `git commit` also needs Node on PATH, or the hook fails with `npm: command not found`.

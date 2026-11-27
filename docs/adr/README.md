@@ -1,0 +1,7 @@
+# Architecture decision records
+
+Each record states one decision, why it was made and what it costs. Later changes are added as dated amendments inside the record they change, so a record reads as its own history. All are accepted.
+
+| ADR                  | Decision |
+| -------------------- | -------- |
+| [1](0001-tooling.md) | Tooling. |

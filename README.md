@@ -1,0 +1,56 @@
+# solar
+
+A walkable solar system. The small figure from [elemental](https://github.com/nwangemann/elemental) walks all the way round each world, feels that world's real gravity when it jumps, and hops between planets placed where they actually are today.
+
+## Status
+
+Early. The project scaffold, tooling and docs are in place; the scene is being built. What each release adds will be in the [changelog](CHANGELOG.md).
+
+## What it will do
+
+- **Walk a world.** Each world is a small sphere with its real surface map. Walk all the way round it; jump, and the height and hang time come from its real surface gravity.
+- **Hop between worlds.** Pull back to the system: the Sun and planets at today's positions, computed in the browser. Pick a world and the figure travels there.
+- **Read a world.** A panel opens on landing with the world's data, its units and sources, and how it compares with the last world you stood on.
+
+The first release covers the Sun (seen from a distance), the eight planets, the Moon and Pluto. Distances and sizes are compressed so every world fits on screen, and the app says so.
+
+## Stack
+
+- [three.js](https://threejs.org/) through [React Three Fiber](https://r3f.docs.pmnd.rs/) for the scene (from the next step), React 19 for the interface
+- Vite 8, TypeScript 7 (strict), oxlint, Prettier
+- Vitest for unit tests, Playwright for browser tests against the production build
+
+Data comes from free public sources (NASA, JPL, Wikidata), fetched at build time; see [docs/data-sources.md](docs/data-sources.md).
+
+## Run it
+
+Requires Node 24 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+## Check it
+
+```bash
+npm run check      # types, lint, formatting, unit tests, docs, bundle size
+npm run test:e2e   # production build in headless Chromium
+```
+
+CI runs `check` and the browser tests on every push and pull request (`.github/workflows/check.yml`).
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Decisions (ADRs)](docs/adr/README.md)
+- [Standards](docs/standards.md)
+- [Dependencies](docs/dependencies.md)
+- [Data sources](docs/data-sources.md)
+- [How it was built with an AI agent](docs/ai-workflow.md)
+
+## Licence
+
+MIT. Third-party data and assets are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
