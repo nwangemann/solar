@@ -33,11 +33,9 @@ export {
   // JSX elements used in src/scene
   CapsuleGeometry,
   DirectionalLight,
-  GridHelper,
   Group,
   HemisphereLight,
   Mesh,
   MeshStandardMaterial,
-  PlaneGeometry,
   SphereGeometry,
 } from 'three';

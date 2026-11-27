@@ -7,5 +7,5 @@ export const EYE_COLOR = '#11151c';
 /** Space behind everything. */
 export const SKY_COLOR = '#0d1117';
 
-/** The flat test ground the figure stands on until it walks on a world. */
+/** The plain test sphere the figure walks on until worlds have their surfaces. */
 export const GROUND_COLOR = '#2c3442';

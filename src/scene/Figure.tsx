@@ -16,7 +16,7 @@ export const FIGURE_FRAME_PRIORITY = -0.5;
 /**
  * elemental's figure, drawn from `core/figure.ts`: body, eyes and arms bob and squash with the
  * gait's pose, the feet step, and the whole figure leans into turns. It stands at its parent's
- * origin facing +z; whatever places it (the flat test ground now, a world's surface later)
+ * origin facing +z; whatever places it (`SphereWalker` on a world's surface)
  * moves and turns the parent group.
  */
 export function Figure({ motion }: { motion: FigureMotion }) {
