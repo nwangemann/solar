@@ -131,3 +131,68 @@ body {
   font-size: 0.8125rem;
   color: #9da7b3;
 }
+
+/* The system view's name labels, moved onto their bodies each frame (scene/labels.ts). */
+.system-labels {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.system-labels li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.system-labels li[data-hidden] {
+  opacity: 0;
+}
+
+.system-labels li[data-hidden]:focus-within {
+  opacity: 1;
+}
+
+.system-labels button {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  background: rgb(13 17 23 / 0.6);
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.system-labels li[data-hidden] button {
+  pointer-events: none;
+}
+
+.system-labels button:hover {
+  border-color: #6b7a8d;
+}
+
+.system-labels button:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.system-labels button[data-here] {
+  color: #ffd166;
+}
+
+.system-labels button[data-to] {
+  border-color: #ffd166;
+}
+
+.system-labels button[aria-disabled='true'] {
+  cursor: default;
+}

@@ -17,6 +17,7 @@ import {
 import type { BodyId } from '../core/bodies/index.ts';
 import { gravityOf, nameInSentence, type WorldLook } from '../core/worlds.ts';
 import { showNotice } from '../state/notice.ts';
+import { previousWorld } from '../state/world.ts';
 import { Figure } from './Figure.tsx';
 
 /** Longest frame step fed to the controller and gait, so a background tab does not jump. */
@@ -26,8 +27,12 @@ export const WALKER_FRAME_PRIORITY = -1;
 
 const Y_AXIS = new Vector3(0, 1, 0);
 
-/** The world each first-jump note compares with, until travel gives a "last world". */
-const referenceWorld = (id: BodyId): BodyId => (id === 'earth' ? 'moon' : 'earth');
+/** The world a first-jump note compares with: the last world, else Earth (on Earth, the Moon). */
+function referenceWorld(id: BodyId): BodyId {
+  const last = previousWorld();
+  if (last && last !== id) return last;
+  return id === 'earth' ? 'moon' : 'earth';
+}
 
 /**
  * The figure walking and jumping on a world: held keys drive `core/controller.ts` (speed,
@@ -35,7 +40,8 @@ const referenceWorld = (id: BodyId): BodyId => (id === 'earth' ? 'moon' : 'earth
  * Space jumps under the world's gravity (`core/jump.ts`), with less steering in the air;
  * `core/gait.ts` poses it as in elemental, arms up while airborne and a squash on landing.
  * Only the parent group is moved and turned; on a giant the figure stays on its platform. The
- * first jump on a world posts a note comparing it with Earth (on Earth, with the Moon).
+ * first jump on a world posts a note comparing it with the last world (at first, with Earth;
+ * on Earth, with the Moon).
  */
 export function SphereWalker({
   controller,

@@ -1,16 +1,31 @@
-import { useFrame, useLoader, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { BufferAttribute, BufferGeometry, Quaternion, Vector3, type Group, type Mesh } from 'three';
+import { useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Line,
+  LineBasicMaterial,
+  Quaternion,
+  Vector3,
+  type Group,
+  type Mesh,
+} from 'three';
 import { CONFIG } from '../core/config.ts';
 import { moveIntent, createIntent, type InputState } from '../core/input.ts';
+import { createMotion, updateMotion } from '../core/figure.ts';
+import { createGait, stepArms } from '../core/gait.ts';
 import { createOrbit, orbitEye, stepOrbit, turnOrbit, zoomOrbit } from '../core/orbit.ts';
 import { SPACE_COLOR } from '../core/palette.ts';
 import { SKY_DISTANCE, createStarfield } from '../core/sky.ts';
 import type { Vec3 } from '../core/sphere.ts';
 import { compressDistance } from '../core/scale.ts';
 import { orbitPath, systemLayout, type SystemBody, type SystemId } from '../core/system.ts';
+import { arcPoint, arcPoints, arcTangent, createArc, easeInOut } from '../core/travel.ts';
 import { WORLDS, WORLD_RADIUS, isWorldId, type WorldId } from '../core/worlds.ts';
+import { arrive, currentTrip, pickWorld, subscribeTrip } from '../state/travel.ts';
 import { systemDate } from '../state/view.ts';
+import { Figure } from './Figure.tsx';
+import { labelElements } from './labels.ts';
 import { KeepPlainOnError, TexturedSphere } from './TexturedSphere.tsx';
 import { Rings } from './WorldSurface.tsx';
 import { SurfaceMapLoader } from './surfaceMapLoader.ts';
@@ -29,6 +44,14 @@ const WHEEL_ZOOM = 1.0015;
 /** The first view frames Saturn's orbit (AU) with a margin; the wheel reaches Neptune and Pluto. */
 const FRAME_AU = 10;
 const START_PITCH = (35 * Math.PI) / 180;
+/** A press that moved less than this many pixels is a click, not a drag. */
+const CLICK_SLOP = 6;
+/** The travelling figure's size against the enlarged worlds, and its trail's samples. */
+const TRAVELLER_SCALE = 2.2;
+const TRAIL_SAMPLES = 96;
+const TRAIL_COLOR = '#ffd166';
+/** Gap between a body and its label, px. */
+const LABEL_GAP = 4;
 
 /** A world's small map for the system view, beside its surface map. */
 const smallMap = (id: SystemId) => `textures/${id}-small.webp`;
@@ -37,7 +60,8 @@ const smallMap = (id: SystemId) => `textures/${id}-small.webp`;
  * The system view (ADR 8): the Sun, the planets, the Moon and Pluto where they are today,
  * computed in the browser with astronomy-engine, on a compressed scale (`core/scale.ts`), each
  * turned to its real rotation axis, with its orbit drawn and a ring round the figure's world.
- * Drag, the arrow keys and the wheel (or + and −) orbit the camera round the Sun.
+ * Drag, the arrow keys and the wheel (or + and −) orbit the camera round the Sun. Clicking a
+ * body, or its name label, picks it: the figure flies an arc there (ADR 9).
  */
 export default function SystemView({ input, here }: { input: InputState; here: WorldId }) {
   const date = useMemo(() => systemDate(), []);
@@ -64,9 +88,32 @@ export default function SystemView({ input, here }: { input: InputState; here: W
           ),
       )}
       <HereMarker body={layout.find((b) => b.id === here)!} />
+      <Traveller layout={layout} />
+      <Labels layout={layout} here={here} />
       <OrbitCamera input={input} />
     </>
   );
+}
+
+function cursor(e: ThreeEvent<PointerEvent>, value: string) {
+  const el = e.nativeEvent.target;
+  if (el instanceof HTMLElement) el.style.cursor = value;
+}
+
+/** Click or tap a body to pick it (a drag turns the view instead); the pointer shows it can be. */
+function pickHandlers(id: SystemId) {
+  return {
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      if (e.delta > CLICK_SLOP) return;
+      e.stopPropagation();
+      pickWorld(id);
+    },
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      cursor(e, 'pointer');
+    },
+    onPointerOut: (e: ThreeEvent<PointerEvent>) => cursor(e, ''),
+  };
 }
 
 function usePole(north: Vec3) {
@@ -82,7 +129,12 @@ function Planet({ body }: { body: SystemBody }) {
   const look = isWorldId(body.id) ? WORLDS[body.id] : null;
   const p = body.position;
   return (
-    <group position={[p.x, p.y, p.z]} quaternion={pole} scale={body.radius / WORLD_RADIUS}>
+    <group
+      position={[p.x, p.y, p.z]}
+      quaternion={pole}
+      scale={body.radius / WORLD_RADIUS}
+      {...pickHandlers(body.id)}
+    >
       <TexturedSphere
         radius={WORLD_RADIUS}
         color={look?.color ?? '#888888'}
@@ -104,7 +156,7 @@ function Sun({ body }: { body: SystemBody }) {
     </mesh>
   );
   return (
-    <group quaternion={pole}>
+    <group quaternion={pole} {...pickHandlers(body.id)}>
       <KeepPlainOnError plain={plain}>
         <Suspense fallback={plain}>
           <MappedSun radius={body.radius} />
@@ -164,6 +216,148 @@ function HereMarker({ body }: { body: SystemBody }) {
       <meshBasicMaterial color={MARKER_COLOR} toneMapped={false} />
     </mesh>
   );
+}
+
+/**
+ * The figure on its way: it leaves the top of the world it was on, flies a raised arc (eased,
+ * `core/travel.ts`) with its arms up and a trail drawn behind it, and on arrival the trip ends
+ * and the new world takes over. Nothing shows between trips.
+ */
+interface FlightClock {
+  elapsed: number;
+  arrived: boolean;
+}
+
+function advanceClock(c: FlightClock, dt: number): number {
+  c.elapsed += dt;
+  return c.elapsed;
+}
+
+/** True the first time only. */
+function markArrived(c: FlightClock): boolean {
+  if (c.arrived) return false;
+  c.arrived = true;
+  return true;
+}
+
+function Traveller({ layout }: { layout: SystemBody[] }) {
+  const trip = useSyncExternalStore(subscribeTrip, currentTrip);
+  const root = useRef<Group>(null);
+  const flight = useMemo(() => {
+    if (!trip) return null;
+    const top = (id: SystemId) => {
+      const b = layout.find((x) => x.id === id)!;
+      return { x: b.position.x, y: b.position.y + b.radius, z: b.position.z };
+    };
+    const arc = createArc(top(trip.from), top(trip.to));
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(arcPoints(arc, TRAIL_SAMPLES), 3));
+    g.setDrawRange(0, 0);
+    const line = new Line(g, new LineBasicMaterial({ color: TRAIL_COLOR, toneMapped: false }));
+    return {
+      id: trip.id,
+      arc,
+      trail: g,
+      line,
+      clock: { elapsed: 0, arrived: false } as FlightClock,
+      at: { x: 0, y: 0, z: 0 },
+      dir: { x: 0, y: 0, z: 0 },
+      look: new Vector3(),
+    };
+  }, [trip, layout]);
+  useEffect(
+    () => () => {
+      flight?.trail.dispose();
+      (flight?.line.material as LineBasicMaterial | undefined)?.dispose();
+    },
+    [flight],
+  );
+  const gait = useMemo(() => createGait(), []);
+  const motion = useMemo(() => createMotion(), []);
+
+  useFrame((_, delta) => {
+    const g = root.current;
+    if (!flight || !g) return;
+    const dt = Math.min(delta, 0.1);
+    const c = flight.clock;
+    const elapsed = advanceClock(c, dt);
+    const u = easeInOut(elapsed / flight.arc.seconds);
+    arcPoint(flight.arc, u, flight.at);
+    arcTangent(flight.arc, u, flight.dir);
+    g.position.set(flight.at.x, flight.at.y, flight.at.z);
+    g.lookAt(
+      flight.look.set(
+        flight.at.x + flight.dir.x,
+        flight.at.y + flight.dir.y,
+        flight.at.z + flight.dir.z,
+      ),
+    );
+    flight.trail.setDrawRange(0, Math.ceil(u * TRAIL_SAMPLES) + 1);
+    const p = CONFIG.character;
+    stepArms(gait, false, 1, dt, p);
+    updateMotion(motion, gait, p, 0, 0);
+    if (elapsed >= flight.arc.seconds && markArrived(c)) arrive(flight.id);
+  });
+
+  if (!flight) return null;
+  return (
+    <>
+      <primitive object={flight.line} />
+      <group ref={root} scale={TRAVELLER_SCALE}>
+        <Figure motion={motion} />
+      </group>
+    </>
+  );
+}
+
+/**
+ * Moves each name label (DOM buttons, `labels.ts`) to just below its body on screen, every
+ * frame. A label that would overlap one placed before it (the Moon's beside Earth's, the inner
+ * planets when zoomed out; the figure's own world goes first) hides until the view zooms in or it has keyboard focus.
+ */
+function Labels({ layout, here }: { layout: SystemBody[]; here: WorldId }) {
+  // The figure's own world is placed first, so its label always shows.
+  const order = useMemo(
+    () => layout.toSorted((a, b) => Number(b.id === here) - Number(a.id === here)),
+    [layout, here],
+  );
+  const state = useMemo(
+    () => ({
+      p: new Vector3(),
+      placed: [] as { x: number; y: number; w: number; h: number }[],
+      sizes: new Map<string, { w: number; h: number }>(),
+    }),
+    [],
+  );
+  useFrame(({ camera, size }) => {
+    const s = state;
+    s.placed.splice(0);
+    const fov = (CONFIG.camera.fov * Math.PI) / 180;
+    const pxPerUnit = size.height / 2 / Math.tan(fov / 2);
+    for (const b of order) {
+      const el = labelElements.get(b.id);
+      if (!el) continue;
+      let box = s.sizes.get(b.id);
+      if (!box) {
+        box = { w: el.offsetWidth, h: el.offsetHeight };
+        s.sizes.set(b.id, box);
+      }
+      const d = s.p.set(b.position.x, b.position.y, b.position.z).distanceTo(camera.position);
+      s.p.project(camera);
+      const behind = s.p.z > 1;
+      const x = size.left + ((s.p.x + 1) / 2) * size.width;
+      const y = size.top + ((1 - s.p.y) / 2) * size.height + (b.radius / d) * pxPerUnit + LABEL_GAP;
+      const crowded =
+        behind ||
+        s.placed.some(
+          (q) => Math.abs(q.x - x) < (q.w + box.w) / 2 && Math.abs(q.y - y) < (q.h + box.h) / 2,
+        );
+      if (!crowded) s.placed.push({ x, y, w: box.w, h: box.h });
+      el.style.transform = `translate(${(x - box.w / 2).toFixed(1)}px, ${y.toFixed(1)}px)`;
+      if (crowded !== el.hasAttribute('data-hidden')) el.toggleAttribute('data-hidden', crowded);
+    }
+  });
+  return null;
 }
 
 /** A starfield centred on the camera, as on a world. */

@@ -1,19 +1,26 @@
 import { Canvas } from '@react-three/fiber';
-import { Suspense, lazy, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { CONFIG } from '../core/config.ts';
 import { createController } from '../core/controller.ts';
-import { createJump } from '../core/jump.ts';
+import { createJump, type JumpState } from '../core/jump.ts';
 import type { InputState } from '../core/input.ts';
 import { createSurface } from '../core/sphere.ts';
+import { TRAVEL, dropVelocity } from '../core/travel.ts';
 import {
   PLATFORM_WALK_RADIUS,
   WORLDS,
+  WORLD_IDS,
+  gravityOf,
   nameInSentence,
   walkRadius,
+  type WorldId,
   type WorldLook,
 } from '../core/worlds.ts';
-import { currentView, setView, subscribeView, systemDate, toggleView } from '../state/view.ts';
+import { bodyById, type BodyId } from '../core/bodies/index.ts';
+import { currentTrip, leaveSystem, pickWorld, subscribeTrip, takeDrop } from '../state/travel.ts';
+import { currentView, setView, subscribeView, systemDate } from '../state/view.ts';
 import { currentWorld, subscribeWorld } from '../state/world.ts';
+import { registerLabel } from './labels.ts';
 import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
@@ -28,16 +35,22 @@ const SUN_LIGHT_DISTANCE = 20;
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Bodies labelled in the system view, outward from the Sun (the Moon after Earth). */
+const LABELLED = ['sun', ...WORLD_IDS] as const;
+
 /**
- * The 3D scene: the figure on the world the address names (`#/mars`, the Moon by default), lit
+ * The 3D scene: the figure on the world the address names (`#/mars`, Earth by default), lit
  * from the Sun's direction, under its sky; or, after M, the system view with every body where
- * it is today. Only the current world's maps are requested; a new world or view rebuilds the
- * subtree, the canvas stays.
+ * it is today, where picking a world flies the figure there (ADR 9). Only the current world's
+ * maps are requested; a new world or view rebuilds the subtree, the canvas stays. The figure's
+ * place on a world is kept while the system view is open, so going back finds it where it was.
  */
 export function Scene() {
   const id = useSyncExternalStore(subscribeWorld, currentWorld);
   const view = useSyncExternalStore(subscribeView, currentView);
   const look: WorldLook = WORLDS[id];
+  // Made per world here, above the views, so the system view does not reset the figure.
+  const walk = useMemo(() => createWalk(look), [look]);
   const input = useKeyboardInput();
   useViewKeys();
   const where = capitalise(`on ${nameInSentence(id)}`);
@@ -53,7 +66,7 @@ export function Scene() {
         aria-roledescription={view === 'system' ? 'solar system' : 'world'}
         aria-label={
           view === 'system'
-            ? `The solar system today, not to scale; you are on ${nameInSentence(id)}. Drag or use the arrow keys to turn, the wheel or + and − to zoom, M or Escape to go back.`
+            ? `The solar system today, not to scale; you are on ${nameInSentence(id)}. Click a world, or Tab to its name and press Enter, to travel there. Drag or use the arrow keys to turn, the wheel or + and − to zoom, M or Escape to go back.`
             : `${where}. Walk with W A S D or the arrow keys, hold Shift to walk slowly, press Space to jump, M for the solar system.`
         }
       >
@@ -62,9 +75,10 @@ export function Scene() {
             <SystemView input={input} here={id} />
           </Suspense>
         ) : (
-          <World key={id} look={look} input={input} />
+          <World key={id} look={look} input={input} walk={walk} />
         )}
       </Canvas>
+      {view === 'system' && <SystemLabels here={id} />}
       <ViewHud view={view} where={nameInSentence(id)} />
     </>
   );
@@ -76,11 +90,51 @@ function useViewKeys() {
     const onKey = (e: KeyboardEvent) => {
       if (isTextEntry(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (e.code === 'KeyM') toggleView();
-      else if (e.code === 'Escape') setView('world');
+      else if (e.code === 'Escape') leaveSystem();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+}
+
+function toggleView() {
+  if (currentView() === 'system') leaveSystem();
+  else setView('system');
+}
+
+/**
+ * Each body's name as a button over the system view: click, tap, or Tab and Enter, to travel
+ * there. The system view's frame loop moves them onto their bodies (`labels.ts`).
+ */
+function SystemLabels({ here }: { here: WorldId }) {
+  const trip = useSyncExternalStore(subscribeTrip, currentTrip);
+  return (
+    <ul className="system-labels" aria-label="Worlds">
+      {LABELLED.map((id) => {
+        const name = bodyById(id)?.name ?? id;
+        const label =
+          id === 'sun'
+            ? 'The Sun: why there is no landing'
+            : id === here
+              ? `${name}: you are here; go back`
+              : `Travel to ${nameInSentence(id)}`;
+        return (
+          <li key={id} ref={(el) => registerLabel(id, el)} data-hidden="">
+            <button
+              type="button"
+              aria-label={label}
+              aria-disabled={trip ? true : undefined}
+              data-here={id === here ? '' : undefined}
+              data-to={trip?.to === id ? '' : undefined}
+              onClick={() => pickWorld(id)}
+            >
+              {name}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -103,14 +157,31 @@ function ViewHud({ view, where }: { view: 'world' | 'system'; where: string }) {
   );
 }
 
+type Walk = ReturnType<typeof createWalk>;
+
+/** The figure's state on a world: where it stands and faces, its speed and its jump. */
+function createWalk(look: WorldLook) {
+  return {
+    controller: createController(0, 0),
+    jump: createJump(),
+    surface: createSurface(walkRadius(look), look.spawn.up, look.spawn.towardZ),
+  };
+}
+
+/** Starts the figure in the air above the ground, falling under the world's gravity. */
+function startDrop(jump: JumpState, id: BodyId) {
+  jump.airborne = true;
+  jump.height = TRAVEL.dropHeight;
+  jump.velocity = dropVelocity(gravityOf(id), CONFIG.jump.metresPerUnit);
+}
+
 /** One world: its lights, ground, the figure, the camera and the sky. */
-function World({ look, input }: { look: WorldLook; input: InputState }) {
-  const controller = useMemo(() => createController(0, 0), []);
-  const jump = useMemo(() => createJump(), []);
-  const surface = useMemo(
-    () => createSurface(walkRadius(look), look.spawn.up, look.spawn.towardZ),
-    [look],
-  );
+function World({ look, input, walk }: { look: WorldLook; input: InputState; walk: Walk }) {
+  const { controller, jump, surface } = walk;
+  // At the end of a trip the figure drops in from above, before the first frame is drawn.
+  useLayoutEffect(() => {
+    if (takeDrop(look.id)) startDrop(jump, look.id);
+  }, [look, jump]);
   const cap = useMemo(
     () =>
       look.ground === 'platform'

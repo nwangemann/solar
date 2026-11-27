@@ -311,10 +311,28 @@ export function isWorldId(id: string): id is WorldId {
   return Object.hasOwn(WORLDS, id);
 }
 
-/** The world a hash such as `#/mars` names, or null. Full deep links come with travel. */
+/**
+ * The world a deep link names, or null: its id or name in any case (`#/mars`, `#/Mars`), or its
+ * NAIF id, as JPL Horizons numbers bodies (`#/499`). The leading `/` is optional.
+ */
 export function worldFromHash(hash: string): WorldId | null {
-  const id = hash.replace(/^#\/?/, '').toLowerCase();
-  return isWorldId(id) ? id : null;
+  let key: string;
+  try {
+    key = decodeURIComponent(hash.replace(/^#\/?/, '')).trim().toLowerCase();
+  } catch {
+    return null;
+  }
+  if (isWorldId(key)) return key;
+  for (const id of WORLD_IDS) {
+    const body = bodyById(id);
+    if (body && (body.name.toLowerCase() === key || String(body.naifId) === key)) return id;
+  }
+  return null;
+}
+
+/** The canonical deep link of a world, `#/mars`. */
+export function worldLink(id: WorldId): string {
+  return `#/${id}`;
 }
 
 /** Radius the figure walks at: the ground, or the platform above a giant's cloud deck. */

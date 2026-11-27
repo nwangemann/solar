@@ -18,6 +18,7 @@ import {
   skyAt,
   walkRadius,
   worldFromHash,
+  worldLink,
   type SkyState,
   type WorldLook,
 } from './worlds.ts';
@@ -221,5 +222,20 @@ describe('places and links', () => {
     expect(worldFromHash('#/sun')).toBeNull();
     expect(worldFromHash('')).toBeNull();
     expect(worldFromHash('#/constructor')).toBeNull();
+  });
+
+  it('reads NAIF ids and names, as JPL Horizons numbers bodies', () => {
+    expect(worldFromHash('#/499')).toBe('mars');
+    expect(worldFromHash('#/301')).toBe('moon');
+    expect(worldFromHash('#/399')).toBe('earth');
+    expect(worldFromHash('#/999')).toBe('pluto');
+    expect(worldFromHash('#/MARS')).toBe('mars');
+    expect(worldFromHash('#/10')).toBeNull();
+    expect(worldFromHash('#/%E0%A4%A')).toBeNull();
+  });
+
+  it('writes the canonical link', () => {
+    for (const id of WORLD_IDS) expect(worldFromHash(worldLink(id))).toBe(id);
+    expect(worldLink('mars')).toBe('#/mars');
   });
 });

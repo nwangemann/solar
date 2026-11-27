@@ -52,6 +52,8 @@ All 2048 × 1024 at WebP quality 70 unless noted; 1.4 MB in all. The most a worl
 
 Measured 2026-11-27 in the preview pane (Apple GPU), whole system in view: 0.4 ms median, 1.5 ms p95 of frame work. About 25 draw calls: eleven bodies, ten orbit lines, Saturn's rings, the marker and the stars. Orbits and positions are computed once when the view opens (11 bodies, 256 samples per orbit: 7–10 ms in the browser).
 
+During a trip (ADR 9), measured 2026-11-27 in headless Chromium on the Apple GPU, Earth to Saturn: 0.6 ms median, 0.9 ms p95 of frame work. The trip adds the figure (7 meshes) and one trail line; the arc's points are computed once when it starts. The eleven name labels are DOM buttons moved with a CSS transform each frame; their sizes are measured once.
+
 ## What keeps it cheap
 
 - The starfield is one geometry and one draw call, built once from a seed.
