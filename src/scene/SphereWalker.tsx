@@ -14,8 +14,8 @@ import {
   type SurfaceState,
   type Vec3,
 } from '../core/sphere.ts';
-import type { BodyId } from '../core/bodies/index.ts';
 import { gravityOf, nameInSentence, type WorldLook } from '../core/worlds.ts';
+import { referenceWorld } from '../core/worldFacts.ts';
 import { showNotice } from '../state/notice.ts';
 import { previousWorld } from '../state/world.ts';
 import { Figure } from './Figure.tsx';
@@ -26,13 +26,6 @@ const MAX_DT = 0.1;
 export const WALKER_FRAME_PRIORITY = -1;
 
 const Y_AXIS = new Vector3(0, 1, 0);
-
-/** The world a first-jump note compares with: the last world, else Earth (on Earth, the Moon). */
-function referenceWorld(id: BodyId): BodyId {
-  const last = previousWorld();
-  if (last && last !== id) return last;
-  return id === 'earth' ? 'moon' : 'earth';
-}
 
 /**
  * The figure walking and jumping on a world: held keys drive `core/controller.ts` (speed,
@@ -84,7 +77,7 @@ export function SphereWalker({
     stepJump(jump, gravity, dt, CONFIG.jump);
     if (jump.tookOff && !jumpedOn.current.has(look.id)) {
       jumpedOn.current.add(look.id);
-      const ref = referenceWorld(look.id);
+      const ref = referenceWorld(look.id, previousWorld());
       showNotice(
         jumpNotice(
           { name: nameInSentence(look.id), gravity },

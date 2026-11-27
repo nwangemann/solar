@@ -196,3 +196,248 @@ body {
 .system-labels button[aria-disabled='true'] {
   cursor: default;
 }
+
+/* The world panel (ui/WorldPanel.tsx), coloured by the world's accent (core/palette.ts). */
+.panel,
+.panel-open {
+  --accent: #a5b8cc;
+  --accent-ink: #11151c;
+}
+
+.panel {
+  position: fixed;
+  top: 4rem;
+  right: 1.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(21rem, calc(100vw - 2.5rem));
+  max-height: calc(100dvh - 6.5rem);
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  background: rgb(22 27 34 / 0.94);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+  color: #e6edf3;
+  animation: panel-in 250ms ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.panel-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.9rem 0.8rem 0.5rem 1.1rem;
+}
+
+.panel-head > div {
+  flex: 1;
+}
+
+.panel-head h2,
+.panel-head p {
+  margin: 0;
+}
+
+.panel-head h2 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.panel-disc {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8 0, transparent 55%), var(--accent);
+}
+
+.panel-meta {
+  margin-top: 0.1rem !important;
+  font-size: 0.8rem;
+  color: #9da7b3;
+}
+
+.panel-close {
+  align-self: flex-start;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #9da7b3;
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.panel-close:hover {
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.panel-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.2rem 1.1rem 0.6rem;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.panel-rank {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.panel-compared {
+  color: var(--accent);
+}
+
+.panel-note {
+  margin: 0 1.1rem 0.6rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #9da7b3;
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.1rem;
+  border-bottom: 1px solid #30363d;
+}
+
+.panel-tabs button {
+  margin-bottom: -1px;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #9da7b3;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.panel-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: #e6edf3;
+}
+
+.panel button:focus-visible,
+.panel a:focus-visible,
+.panel-body:focus-visible,
+.panel-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel-body {
+  overflow-y: auto;
+  padding: 0.6rem 1.1rem 0.75rem;
+}
+
+.panel-group h3 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.panel-group:first-child h3 {
+  margin-top: 0;
+}
+
+.facts {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 8.75rem 1fr;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid #21262d;
+}
+
+.facts dt {
+  color: #9da7b3;
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-note {
+  color: #9da7b3;
+  font-size: 0.8125rem;
+}
+
+.panel-source {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #9da7b3;
+}
+
+.panel-source a {
+  color: inherit;
+}
+
+.panel-open {
+  position: fixed;
+  top: 4rem;
+  right: 1.25rem;
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #3a4452;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 0.85);
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.panel-open kbd,
+.panel kbd {
+  padding: 0 0.35rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+/* On a phone the panel takes the top of the screen and leaves the figure in view. */
+@media (max-width: 40rem) {
+  .panel {
+    max-height: 45dvh;
+  }
+}

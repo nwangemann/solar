@@ -59,3 +59,7 @@ During a trip (ADR 9), measured 2026-11-27 in headless Chromium on the Apple GPU
 - The starfield is one geometry and one draw call, built once from a seed.
 - Everything in the sky rides on one group that follows the camera; nothing in it is recomputed per frame.
 - Per-frame code reuses its vectors and quaternions (`core/sphere.ts` allocates nothing per step).
+
+## World panel
+
+The panel is DOM only and renders when the world changes, not per frame. Measured 2026-11-27 in the preview pane (Apple GPU), walking on Earth with the panel open: 0.3 ms median, 0.8 ms p95 of frame work, the same as without it. Its chunk and the shared wording add about 4 KB gzipped (ADR 10).

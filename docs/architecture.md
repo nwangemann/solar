@@ -31,7 +31,8 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 | `worlds.ts`                                       | Each world's look as data (ADR 7): surface colour and map, spawn, Sun direction and size, light, atmosphere and sky colour, ground or giant's platform, Saturn's rings, bodies in its sky; daylight and the sky's colour through the day; `#/world` links |
 | `jump.ts`                                         | Jumping under a world's gravity: exact flight along the surface normal, landing squash, the first-jump note's wording (ADR 6)                                                                                                                             |
 | `config.ts`                                       | Tunable values: the figure's (elemental's) and the camera's                                                                                                                                                                                               |
-| `palette.ts`                                      | Colours: the figure and space                                                                                                                                                                                                                             |
+| `palette.ts`                                      | Colours: the figure, space, the panel, each world's accent (ADR 10) and the WCAG contrast ratio that tests them                                                                                                                                           |
+| `worldFacts.ts`                                   | The world panel's wording (ADR 10): the ranked line, the gravity comparison with the last world, the overview and grouped properties with units and sources                                                                                               |
 | `compare.ts`                                      | Compares one world's value with another's ("0.38× Earth"), at precision the data supports                                                                                                                                                                 |
 
 ## Scene
@@ -40,10 +41,12 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 
 ## Interface and state
 
+`ui/WorldPanel.tsx` is the world panel (ADR 10), a lazy chunk of its own: it reads the current and previous world from `state/world.ts` and the view and trip stores, and shows the text `core/worldFacts.ts` writes, in the world's accent from `core/palette.ts`. It opens on every arrival and hides in the system view; I closes and reopens it.
+
 `ui/NoticeLine.tsx` shows the scene's short notes (the first-jump comparison) in a polite live region; the scene posts them through `state/notice.ts`, a small external store read with `useSyncExternalStore`, so per-frame code never touches React state.
 
 ## Testing
 
 - **Unit tests** (Vitest) next to each `src/core` module. `figure.test.ts` pins the figure's sizes, colours and motion values to elemental's. The data parsers run against the raw source documents in `src/core/bodies/__fixtures__`, and a test validates the committed data against the schema.
-- **Browser tests** (Playwright) in `e2e/`, against the production build on port 4176: the app loads, every world opens from its link and names itself, a link change switches world, and the first jumps on the Moon and Earth announce their comparisons.
+- **Browser tests** (Playwright) in `e2e/`, against the production build on port 4176: the app loads, every world opens from its link and names itself, a link change switches world, the first jumps on the Moon and Earth announce their comparisons, and the world panel ranks and compares worlds, lists properties with sources and opens and closes from the keyboard.
 - `npm run check` runs types, lint, formatting, unit tests, `docs:check` (every dependency documented) and `size:check` (bundle ceilings); the pre-commit hook and CI run it.

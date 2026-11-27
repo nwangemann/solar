@@ -4,6 +4,8 @@ import { NoticeLine } from './ui/NoticeLine.tsx';
 // The scene (three, React Three Fiber) is its own chunk: the DOM shell paints first and the
 // scene streams in behind it (docs/adr/0003-scene-and-bundle.md).
 const Scene = lazy(() => import('./scene/Scene.tsx').then((m) => ({ default: m.Scene })));
+// The world panel and its wording are a chunk of their own too, beside the scene.
+const WorldPanel = lazy(() => import('./ui/WorldPanel.tsx'));
 
 export function App() {
   return (
@@ -14,6 +16,9 @@ export function App() {
       </main>
       <Suspense>
         <Scene />
+      </Suspense>
+      <Suspense>
+        <WorldPanel />
       </Suspense>
       <NoticeLine />
       <footer className="credits">
