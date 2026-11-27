@@ -66,16 +66,16 @@ export function direction(elevationDeg: number, azimuthDeg: number): Vec3 {
 }
 
 /**
- * The Moon. The figure starts 82° north of the point under Earth, facing it, so Earth stands
- * 8° above the horizon straight ahead. The Sun's direction is a fixed, plausible one (the
+ * The Moon. The figure starts on the equator 82° east of the point under Earth (longitude
+ * increases toward −z), clear of the map's stretched poles, facing Earth, so it stands 8° above
+ * the horizon straight ahead. The Sun's direction is a fixed, plausible one (the
  * near side partly lit, Earth showing a phase) until positions come from the ephemeris.
  */
 export const MOON: WorldLook = {
   id: 'moon',
   color: '#8d8a84',
-  // Map pending: the source has not been downloaded yet (docs/data-sources.md).
-  texture: null,
-  spawn: { up: direction(82, 0), towardZ: { x: -1, y: 0, z: 0 } },
+  texture: 'textures/moon.webp',
+  spawn: { up: direction(0, -82), towardZ: { x: -1, y: 0, z: 0 } },
   sunDirection: direction(25, -70),
   sky: [
     {

@@ -23,7 +23,7 @@ interface Map {
 
 const MAPS: Map[] = [
   // The surface the figure walks on: full 2k.
-  { source: '2k_moon.jpg', out: 'moon.webp', width: 2048, quality: 80 },
+  { source: '2k_moon.jpg', out: 'moon.webp', width: 2048, quality: 70 },
   // Earth in the Moon's sky is about 1.9° across, a few dozen pixels: 512 px is plenty.
   { source: '2k_earth_daymap.jpg', out: 'earth.webp', width: 512, quality: 82 },
 ];

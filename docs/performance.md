@@ -17,14 +17,18 @@ All on an M1 Pro in the preview pane, walking.
 | Flat test ground (figure only)               | 0.4 ms             | 0.9 ms | —                    | 67 / 253 KB                |
 | Plain test sphere, 48 × 32, flat-shaded      | 0.7 ms             | 1.0 ms | —                    | 67 / 253 KB                |
 | The Moon, untextured; stars, Sun disc, Earth | 0.6 ms             | 1.1 ms | 9                    | 67 / 258 KB                |
+| The Moon with its map; Earth mapped          | 0.3 ms             | 0.8 ms | 9                    | 67 / 258 KB                |
 
 Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two feet: 7 meshes sharing two materials, drawn together where three can), the Moon, the stars (one `Points` object for 2,500 stars), the Sun's disc and Earth.
 
 ## Assets
 
-| File                                     | Size  |
-| ---------------------------------------- | ----- |
-| `public/textures/earth.webp` (512 × 256) | 15 KB |
+Maps load after the scene, each behind a plain-coloured sphere, so they never delay the first move. The Moon's map is kept at 2k because the camera is close to a small world (1k looked soft); a texture budget and a choice between WebP and KTX2 come when every world has a map.
+
+| File                                                       | Size   |
+| ---------------------------------------------------------- | ------ |
+| `public/textures/moon.webp` (2048 × 1024, WebP quality 70) | 400 KB |
+| `public/textures/earth.webp` (512 × 256)                   | 15 KB  |
 
 ## What keeps it cheap
 

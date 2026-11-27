@@ -18,7 +18,7 @@ On a world the visitor should see where they are: the curve of the ground, the b
 
 ## Consequences
 
-- At the start, Earth stands 8° above the horizon straight ahead (walking forward walks toward it); walk round the world and it sets behind the limb.
+- The figure starts on the Moon's equator 82° east of the point under Earth, away from the map's stretched poles, with Earth 8° above the horizon straight ahead (walking forward walks toward it); walk round the world and it sets behind the limb.
 - The camera's look differs from elemental's; only the figure is required to match.
 - The Moon scene costs 9 draw calls and 0.6 ms median frame work ([performance](../performance.md)).
 - When the Sun's direction comes from astronomy-engine, the Moon's light and Earth's phase will match the date; the fixed direction is the one thing here that is not real.

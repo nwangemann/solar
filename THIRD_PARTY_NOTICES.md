@@ -8,4 +8,4 @@
 
 ## Images
 
-- **Solar System Scope textures** (INOVE): Earth's day map (`public/textures/earth.webp`), converted to WebP and resized to 512 × 256. Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Source: https://www.solarsystemscope.com/textures/. The app credits them on screen.
+- **Solar System Scope textures** (INOVE): the Moon's surface map (`public/textures/moon.webp`, 2048 × 1024) and Earth's day map (`public/textures/earth.webp`, resized to 512 × 256), converted to WebP. Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Source: https://www.solarsystemscope.com/textures/. The app credits them on screen.
