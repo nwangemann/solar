@@ -112,7 +112,8 @@ const PLATFORM_EDGE_COLOR = '#d9dde2';
 
 /**
  * A small round platform floating over a giant's cloud deck at the 1-bar level, centred on the
- * spawn point: a shallow cap of the walking sphere with a bright edge the figure stops at.
+ * spawn point: a shallow, see-through cap of the walking sphere, so the clouds show below it,
+ * with a bright edge the figure stops at.
  */
 function Platform({ look }: { look: WorldLook }) {
   const r = walkRadius(look);
@@ -131,6 +132,9 @@ function Platform({ look }: { look: WorldLook }) {
           metalness={0.4}
           roughness={0.5}
           side={DoubleSide}
+          transparent
+          opacity={0.45}
+          depthWrite={false}
         />
       </mesh>
       <mesh position={[0, Math.cos(cap) * r, 0]} rotation={[Math.PI / 2, 0, 0]}>

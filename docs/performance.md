@@ -30,12 +30,22 @@ Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two f
 
 Maps load after the scene, each behind a plain-coloured sphere, so they never delay the first move, and a world requests only its own maps. The budget and the choice of WebP over KTX2 are in ADR 7: 2048 × 1024 for a surface the figure walks on, 256–512 px for a body in another world's sky, at most 500 KB of maps on arriving at a world and 3 MB for all of them.
 
-| File                                                       | Size   |
-| ---------------------------------------------------------- | ------ |
-| `public/textures/moon.webp` (2048 × 1024, WebP quality 70) | 400 KB |
-| `public/textures/earth.webp` (2048 × 1024, quality 70)     | 95 KB  |
-| `public/textures/earth-small.webp` (512 × 256)             | 15 KB  |
-| `public/textures/moon-small.webp` (256 × 128)              | 7 KB   |
+All 2048 × 1024 at WebP quality 70 unless noted; 1.4 MB in all. The most a world loads on arrival is 415 KB (the Moon with Earth in its sky).
+
+| File                                                    | Size   |
+| ------------------------------------------------------- | ------ |
+| `mercury.webp`                                          | 291 KB |
+| `venus.webp`                                            | 195 KB |
+| `earth.webp`                                            | 95 KB  |
+| `moon.webp`                                             | 400 KB |
+| `mars.webp`                                             | 130 KB |
+| `jupiter.webp`                                          | 72 KB  |
+| `saturn.webp`                                           | 20 KB  |
+| `uranus.webp`                                           | 6 KB   |
+| `neptune.webp`                                          | 11 KB  |
+| `saturn-rings.webp` (1024 × 63, quality 80, with alpha) | 10 KB  |
+| `earth-small.webp` (512 × 256, quality 82)              | 15 KB  |
+| `moon-small.webp` (256 × 128, quality 82)               | 7 KB   |
 
 ## What keeps it cheap
 

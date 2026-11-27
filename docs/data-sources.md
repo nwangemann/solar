@@ -33,7 +33,7 @@ All from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE
 | Jupiter, Saturn, Uranus, Neptune (cloud tops) | `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_uranus.jpg`, `2k_neptune.jpg` | `public/textures/<world>.webp`, 2048 × 1024                                                  |
 | Saturn's rings                                | `2k_saturn_ring_alpha.png` (radial strip with alpha)                 | `public/textures/saturn-rings.webp`, 1024 px wide                                            |
 
-Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. A world whose map is not bundled yet is drawn in its plain colour.
+Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. Any map that fails to load leaves its world in its plain colour.
 
 ## Other values in the scene
 

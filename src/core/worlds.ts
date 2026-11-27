@@ -159,7 +159,7 @@ export const WORLDS = {
     sunDirection: place(50, 20),
     sunAngularRadius: sunAngularRadius('venus'),
     // Under the cloud deck the light is diffuse and orange; no Sun disc is seen.
-    light: { sun: 0.9, ambient: 1.1, ambientColor: '#e8a868' },
+    light: { sun: 0.9, ambient: 0.8, ambientColor: '#f0c8a0' },
     atmosphere: { rim: '#f0b468', rimStrength: 0.45, sky: '#b97a3e', overcast: true },
     rings: null,
     sky: [],
@@ -287,13 +287,14 @@ export const WORLDS = {
   /** No map is bundled yet (Solar System Scope has none): a plain colour, with a faint blue haze. */
   pluto: {
     id: 'pluto',
-    color: '#c9b49a',
+    color: '#9c8670',
     texture: null,
     ground: 'surface',
     spawn: { up: place(20, 180), towardZ: NORTH },
     sunDirection: place(40, 195),
     sunAngularRadius: sunAngularRadius('pluto'),
-    light: DAYLIGHT,
+    // The Sun stands high over a bright, plain world: less light keeps it from washing out.
+    light: { ...DAYLIGHT, sun: 1.5, ambient: 0.25 },
     atmosphere: { rim: '#8fb4ff', rimStrength: 0.2, sky: null, overcast: false },
     rings: null,
     sky: [],
