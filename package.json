@@ -17,7 +17,8 @@
     "docs:check": "node scripts/docs-check.mjs",
     "size:check": "node scripts/size-check.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run docs:check && npm run size:check",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "data": "node scripts/build-bodies.ts && prettier --write src/data/bodies.json"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -36,7 +37,8 @@
     "prettier": "^3.10.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "description": "Walk a little figure across the worlds of the solar system: real gravity, real positions, real data. Built with three.js and React Three Fiber.",
   "license": "MIT",

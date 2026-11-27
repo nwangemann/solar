@@ -1,3 +1,7 @@
 # Third-party notices
 
-No third-party data or assets are bundled yet. Each one is listed here, with its licence and attribution, in the change that adds it.
+## Data
+
+- **NASA NSSDCA Planetary and Sun Fact Sheets** (NASA Goddard Space Flight Center, curated by David R. Williams): physical and orbital values in `src/data/bodies.json`, and the raw sheets as test fixtures. US government work, public domain in the United States. https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+- **JPL Horizons** (NASA Jet Propulsion Laboratory, Caltech): physical-data text blocks kept as test fixtures for the cross-check; no values are shipped. US government work. https://ssd.jpl.nasa.gov/horizons/
+- **Wikidata**: discoverers and discovery dates in `src/data/bodies.json`. CC0 1.0. https://www.wikidata.org/

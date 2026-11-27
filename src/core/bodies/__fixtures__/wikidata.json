@@ -1,0 +1,150 @@
+{
+  "head" : {
+    "vars" : [ "body", "discLabel", "date" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2"
+      },
+      "date" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/.well-known/genid/3f1a0f7863dc31a3ec6f72d6e25b6fcb"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q111"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q193"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q308"
+      },
+      "date" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/.well-known/genid/e57d05d87eaae56bdd7608c35ad4b176"
+      },
+      "discLabel" : {
+        "type" : "literal",
+        "value" : "http://www.wikidata.org/.well-known/genid/aadace8dfaae1fae910e742d04526fc5"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q313"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q319"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q324"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1781-03-13T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "William Herschel"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q332"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1846-09-23T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "John Couch Adams"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q332"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1846-09-23T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Johann Gottfried Galle"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q332"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1846-09-23T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Urbain Le Verrier"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q332"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1846-09-23T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Heinrich Louis d'Arrest"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q339"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1930-02-18T00:00:00Z"
+      },
+      "discLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Clyde Tombaugh"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q405"
+      }
+    }, {
+      "body" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q525"
+      }
+    } ]
+  }
+}

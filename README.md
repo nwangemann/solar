@@ -38,6 +38,7 @@ Then open http://localhost:5173.
 ```bash
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
 npm run test:e2e   # production build in headless Chromium
+npm run data       # refresh the body data from its sources (network)
 ```
 
 CI runs `check` and the browser tests on every push and pull request (`.github/workflows/check.yml`).

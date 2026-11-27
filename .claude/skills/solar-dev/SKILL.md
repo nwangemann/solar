@@ -28,5 +28,7 @@ The preview pane runs `requestAnimationFrame` at about 30 Hz, so a frame-interva
 ## Gotchas
 
 - Prettier realigns markdown tables. A scripted edit that matches an old row text silently does nothing; find the row by its first cell, then run Prettier. `docs:check` catches a missing dependency row at commit time.
+- `npm run data` hits NSSDCA, Wikidata and JPL Horizons live (Horizons one request at a time, about 10 s). Run it only when refreshing data; tests use the raw documents in `src/core/bodies/__fixtures__/`. When a source changes layout the script fails by design: update the parser and the fixture together.
+- Fixtures are excluded from Prettier (`.prettierignore`) so they stay byte-exact; import HTML and text fixtures with `?raw`.
 - Scripts run with Node 24's built-in TypeScript support, so imports inside `src/core` use explicit `.ts` extensions.
 - Commits run `npm run check` in the Husky hook, so `git commit` also needs Node on PATH, or the hook fails with `npm: command not found`.
