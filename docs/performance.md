@@ -20,6 +20,12 @@ All on an M1 Pro in the preview pane, walking.
 
 Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two feet: 7 meshes sharing two materials, drawn together where three can), the Moon, the stars (one `Points` object for 2,500 stars), the Sun's disc and Earth.
 
+## Assets
+
+| File                                     | Size  |
+| ---------------------------------------- | ----- |
+| `public/textures/earth.webp` (512 × 256) | 15 KB |
+
 ## What keeps it cheap
 
 - The starfield is one geometry and one draw call, built once from a seed.

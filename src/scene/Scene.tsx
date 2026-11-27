@@ -8,7 +8,7 @@ import { MOON, WORLD_RADIUS } from '../core/worlds.ts';
 import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
-import { WorldSurface } from './WorldSurface.tsx';
+import { TexturedSphere } from './TexturedSphere.tsx';
 import { useKeyboardInput } from './useKeyboardInput.ts';
 
 /** Distance of the Sun light from the centre; only its direction matters. */
@@ -46,7 +46,12 @@ export function Scene() {
         ]}
         intensity={2.6}
       />
-      <WorldSurface look={look} radius={WORLD_RADIUS} />
+      <TexturedSphere
+        radius={WORLD_RADIUS}
+        color={look.color}
+        texture={look.texture}
+        segments={[96, 64]}
+      />
       <SphereWalker controller={controller} surface={surface} input={input} />
       <SurfaceCamera surface={surface} />
       <Sky look={look} />

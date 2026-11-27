@@ -35,3 +35,4 @@ The preview pane runs `requestAnimationFrame` at about 30 Hz, so a frame-interva
 - Fixtures are excluded from Prettier (`.prettierignore`) so they stay byte-exact; import HTML and text fixtures with `?raw`.
 - Scripts run with Node 24's built-in TypeScript support, so imports inside `src/core` use explicit `.ts` extensions.
 - Commits run `npm run check` in the Husky hook, so `git commit` also needs Node on PATH, or the hook fails with `npm: command not found`.
+- Surface maps can't be fetched by script: NASA SVS answers 403 outside its own pages, and Solar System Scope serves the files only to a browser. The browser pane can't save downloads to disk either. Ask the person to download the JPEGs into `dev/textures-src/`, then run `npm run textures` (needs `cwebp`). Never spoof a user agent or referer to get around a block.

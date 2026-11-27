@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, type Group } from 'three';
 import { SKY_DISTANCE, createStarfield, skyRadius } from '../core/sky.ts';
 import { SUN_FROM_MOON, type WorldLook } from '../core/worlds.ts';
+import { TexturedSphere } from './TexturedSphere.tsx';
 
 /** Runs after the camera (−0.25) has moved this frame, so the sky stays centred on it. */
 export const SKY_FRAME_PRIORITY = 0;
@@ -39,7 +40,7 @@ export function Sky({ look }: { look: WorldLook }) {
         <meshBasicMaterial color={SUN_FROM_MOON.color} toneMapped={false} />
       </mesh>
       {look.sky.map((b) => (
-        <mesh
+        <group
           key={b.id}
           position={[
             b.direction.x * SKY_DISTANCE,
@@ -47,9 +48,14 @@ export function Sky({ look }: { look: WorldLook }) {
             b.direction.z * SKY_DISTANCE,
           ]}
         >
-          <sphereGeometry args={[skyRadius(b.angularRadius), 48, 32]} />
-          <meshStandardMaterial color={b.color} roughness={0.8} />
-        </mesh>
+          <TexturedSphere
+            radius={skyRadius(b.angularRadius)}
+            color={b.color}
+            texture={b.texture}
+            segments={[48, 32]}
+            roughness={0.8}
+          />
+        </group>
       ))}
     </group>
   );

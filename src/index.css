@@ -36,6 +36,19 @@ body {
   color: #9da7b3;
 }
 
+.credits {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+.credits a {
+  color: inherit;
+}
+
 .scene {
   position: fixed !important;
   inset: 0;

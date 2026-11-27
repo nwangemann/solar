@@ -21,6 +21,8 @@ export interface SkyBody {
   /** True angular radius from this world, radians. */
   angularRadius: number;
   color: string;
+  /** Surface map under `public/`, or null. */
+  texture: string | null;
 }
 
 export interface WorldLook {
@@ -71,6 +73,7 @@ export function direction(elevationDeg: number, azimuthDeg: number): Vec3 {
 export const MOON: WorldLook = {
   id: 'moon',
   color: '#8d8a84',
+  // Map pending: the source has not been downloaded yet (docs/data-sources.md).
   texture: null,
   spawn: { up: direction(82, 0), towardZ: { x: -1, y: 0, z: 0 } },
   sunDirection: direction(25, -70),
@@ -80,6 +83,7 @@ export const MOON: WorldLook = {
       direction: { x: 1, y: 0, z: 0 },
       angularRadius: earthFromMoon(),
       color: '#3d6fb4',
+      texture: 'textures/earth.webp',
     },
   ],
 };

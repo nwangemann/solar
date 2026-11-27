@@ -14,6 +14,10 @@ export function App() {
       <Suspense>
         <Scene />
       </Suspense>
+      <footer className="credits">
+        Surface maps: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </footer>
     </>
   );
 }

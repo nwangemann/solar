@@ -19,8 +19,19 @@ How the values read:
 
 The raw documents the parsers are tested against are in `src/core/bodies/__fixtures__`, as fetched on 2026-11-27.
 
+## Surface maps
+
+| Map         | Source                                                                                       | Licence                                                       | In the app                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Moon        | [Solar System Scope](https://www.solarsystemscope.com/textures/) `2k_moon.jpg` (2048 × 1024) | CC BY 4.0, credited on screen and in `THIRD_PARTY_NOTICES.md` | Not bundled yet: the Moon is plain grey until its map is downloaded (then `public/textures/moon.webp`, 2048 × 1024) |
+| Earth (day) | Solar System Scope `2k_earth_daymap.jpg`                                                     | CC BY 4.0, as above                                           | `public/textures/earth.webp`, 512 × 256 (Earth is about 1.9° across in the Moon's sky)                              |
+
+NASA's public-domain maps are preferred where they can be had. The CGI Moon Kit (NASA SVS 4720) refuses downloads outside its own pages as of 2026-11-27, so the Moon will use Solar System Scope's map for now. Neither host allows scripted downloads: the source JPEGs are downloaded by hand into the git-ignored `dev/textures-src/`, and `npm run textures` converts them with `cwebp` (libwebp), skipping any source that is missing. The WebP output is committed.
+
+Every map is equirectangular with longitude 0 at its centre, which three's sphere places on +x. The Moon keeps that face toward Earth.
+
 ## Planned
 
-Positions and rotation axes for any date will come from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT), computed in the browser. Surface textures will come from NASA (public domain) where a global map exists, and from [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, attributed) otherwise.
+Positions and rotation axes for any date will come from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT), computed in the browser.
 
 Educational text is written for this project from these facts, so no text licence is inherited.
