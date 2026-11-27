@@ -63,3 +63,7 @@ During a trip (ADR 9), measured 2026-11-27 in headless Chromium on the Apple GPU
 ## World panel
 
 The panel is DOM only and renders when the world changes, not per frame. Measured 2026-11-27 in the preview pane (Apple GPU), walking on Earth with the panel open: 0.3 ms median, 0.8 ms p95 of frame work, the same as without it. Its chunk and the shared wording add about 4 KB gzipped (ADR 10).
+
+## Explorer
+
+The explorer is DOM only and renders only while open. Measured 2026-11-27 in the preview pane (Apple GPU), walking on the Moon with it closed after use: 0.2 ms median, 0.7 ms p95 of frame work. Its chunk adds about 4 KB gzipped (ADR 11).

@@ -6,6 +6,8 @@ import { NoticeLine } from './ui/NoticeLine.tsx';
 const Scene = lazy(() => import('./scene/Scene.tsx').then((m) => ({ default: m.Scene })));
 // The world panel and its wording are a chunk of their own too, beside the scene.
 const WorldPanel = lazy(() => import('./ui/WorldPanel.tsx'));
+// So is the explorer: its ⌘K and / keys arrive with it, just after the first paint.
+const Explorer = lazy(() => import('./ui/Explorer.tsx'));
 
 export function App() {
   return (
@@ -19,6 +21,9 @@ export function App() {
       </Suspense>
       <Suspense>
         <WorldPanel />
+      </Suspense>
+      <Suspense>
+        <Explorer />
       </Suspense>
       <NoticeLine />
       <footer className="credits">

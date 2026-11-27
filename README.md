@@ -4,12 +4,13 @@ A walkable solar system. The small figure from [elemental](https://github.com/nw
 
 ## Status
 
-Early. The figure can stand, walk and jump on every planet, the Moon and Pluto, starting on Earth. Press M for the system view with every world where it is today, and pick one to fly there. Open a world by its link, for example `#/mars`, `#/Mars` or `#/499` (its JPL number). On the gas and ice giants it stands on a small platform at the cloud tops. A panel shows each world's data with units and sources, ranks it, and compares its gravity with the last world. What each release adds is in the [changelog](CHANGELOG.md).
+Early. The figure can stand, walk and jump on every planet, the Moon and Pluto, starting on Earth. Press M for the system view with every world where it is today, and pick one to fly there. Open a world by its link, for example `#/mars`, `#/Mars` or `#/499` (its JPL number). On the gas and ice giants it stands on a small platform at the cloud tops. A panel shows each world's data with units and sources, ranks it, and compares its gravity with the last world. Press / or ⌘K to search, sort and filter every body, as a list or a table, and travel to one. What each release adds is in the [changelog](CHANGELOG.md).
 
 ## What it will do
 
 - **Walk a world.** Each world is a small sphere with its real surface map. Walk all the way round it; jump, and the height and hang time come from its real surface gravity.
 - **Hop between worlds.** Pull back to the system: the Sun and planets at today's positions, computed in the browser. Pick a world and the figure travels there.
+- **Find a world.** Search every body, sort and filter it by gravity, size, distance or day length, see them all in one table, and travel to the one you choose.
 - **Read a world.** A panel opens on landing with the world's data, its units and sources, and how it compares with the last world you stood on.
 
 The first release covers the Sun (seen from a distance), the eight planets, the Moon and Pluto. Distances and sizes are compressed so every world fits on screen, and the app says so.

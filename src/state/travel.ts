@@ -101,3 +101,15 @@ export function leaveSystem(): void {
   }
   setView('world');
 }
+
+/**
+ * Travels to a body chosen outside the system view (the explorer): the system view opens so
+ * the trip is seen, then the pick goes as if the body had been clicked there. With reduced
+ * motion, or to the world the figure is on, it goes straight to that world; the Sun only says
+ * why there is no landing.
+ */
+export function travelTo(id: BodyId): void {
+  if (trip) return;
+  if (isWorldId(id) && id !== currentWorld() && !prefersReducedMotion()) setView('system');
+  pickWorld(id);
+}

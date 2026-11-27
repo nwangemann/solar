@@ -441,3 +441,297 @@ body {
     max-height: 45dvh;
   }
 }
+
+/* The explorer (ui/Explorer.tsx): a modal search over every body, as a list or a table. */
+.explorer-open {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1rem;
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 0.85);
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.explorer-open:hover {
+  border-color: #6b7a8d;
+}
+
+.explorer-open kbd {
+  padding: 0 0.35rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  color: #9da7b3;
+}
+
+.explorer {
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 4rem);
+  margin: 2rem auto auto;
+  padding: 0;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #161b22;
+  box-shadow: 0 12px 48px rgb(0 0 0 / 0.55);
+  color: #e6edf3;
+}
+
+.explorer::backdrop {
+  background: rgb(1 4 9 / 0.55);
+}
+
+.explorer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: calc(100dvh - 4rem);
+  padding: 0.9rem 1.1rem 0.8rem;
+}
+
+.explorer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.explorer-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.explorer-close {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: #9da7b3;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.explorer-close:hover {
+  background: #21262d;
+  color: #e6edf3;
+}
+
+.explorer-search {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.45rem;
+  background: #0d1117;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.explorer-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: end;
+  font-size: 0.8125rem;
+  color: #9da7b3;
+}
+
+.explorer-filters > div:not(.explorer-mode) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.explorer-filters select,
+.explorer-filters button {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid #3a4452;
+  border-radius: 0.35rem;
+  background: #0d1117;
+  color: #e6edf3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.explorer-filters select:disabled {
+  color: #9da7b3;
+  cursor: default;
+}
+
+.explorer-mode {
+  display: flex;
+  margin-left: auto;
+}
+
+.explorer-mode button:first-child {
+  border-radius: 0.35rem 0 0 0.35rem;
+}
+
+.explorer-mode button:last-child {
+  margin-left: -1px;
+  border-radius: 0 0.35rem 0.35rem 0;
+}
+
+.explorer-mode button[aria-pressed='true'] {
+  border-color: #ffd166;
+  background: #2a2410;
+}
+
+.explorer-count {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #9da7b3;
+}
+
+.explorer-results {
+  min-height: 6rem;
+  overflow: auto;
+}
+
+.explorer-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explorer-results li {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.explorer-results li[aria-selected='true'] {
+  background: #2a2410;
+  box-shadow: inset 3px 0 0 #ffd166;
+}
+
+.explorer-name {
+  font-weight: 600;
+}
+
+.explorer-kind,
+.explorer-unit {
+  color: #9da7b3;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.explorer-value,
+.explorer-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.explorer-results li[data-here] .explorer-name,
+.explorer-table tr[data-here] th button {
+  color: #ffd166;
+}
+
+.explorer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.explorer-table caption {
+  padding-bottom: 0.4rem;
+  text-align: left;
+  color: #9da7b3;
+}
+
+.explorer-table th,
+.explorer-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #21262d;
+  text-align: left;
+  vertical-align: top;
+}
+
+.explorer-table td.explorer-num {
+  text-align: right;
+}
+
+.explorer-table thead th {
+  position: sticky;
+  top: 0;
+  background: #161b22;
+}
+
+/* The name stays in view while a narrow screen scrolls the table sideways. */
+.explorer-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: #161b22;
+}
+
+.explorer-table thead th:first-child {
+  z-index: 1;
+}
+
+.explorer-table th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.explorer-table th[aria-sort] button::after {
+  content: ' ↑';
+  color: #ffd166;
+}
+
+.explorer-table th[aria-sort='descending'] button::after {
+  content: ' ↓';
+}
+
+.explorer-source {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #9da7b3;
+}
+
+.explorer-source a {
+  color: inherit;
+}
+
+.explorer button:focus-visible,
+.explorer select:focus-visible,
+.explorer a:focus-visible,
+.explorer-search:focus-visible,
+.explorer-open:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .explorer {
+    margin-top: 0.75rem;
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .explorer-results li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .explorer-kind {
+    grid-row: 2;
+  }
+}
