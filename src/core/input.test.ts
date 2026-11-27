@@ -6,6 +6,7 @@ import {
   createIntent,
   KEY_MAP,
   moveIntent,
+  takeJump,
   zoomStepsForKey,
 } from './input.ts';
 
@@ -67,5 +68,26 @@ describe('zoom keys', () => {
     expect(zoomStepsForKey('-')).toBe(1);
     expect(zoomStepsForKey('_')).toBe(1);
     expect(zoomStepsForKey('w')).toBe(0);
+  });
+});
+
+describe('jump key', () => {
+  it('queues one jump per press of Space, ignoring key repeat', () => {
+    const s = createInput();
+    expect(applyKey(s, 'Space', true)).toBe(true);
+    applyKey(s, 'Space', true); // auto-repeat while held
+    expect(takeJump(s)).toBe(true);
+    expect(takeJump(s)).toBe(false);
+    applyKey(s, 'Space', false);
+    applyKey(s, 'Space', true);
+    expect(takeJump(s)).toBe(true);
+  });
+
+  it('does not move the figure, and clears with the other keys', () => {
+    const s = createInput();
+    applyKey(s, 'Space', true);
+    expect(moveIntent(s, createIntent())).toEqual({ x: 0, z: 0, slow: false });
+    clearInput(s);
+    expect(takeJump(s)).toBe(false);
   });
 });

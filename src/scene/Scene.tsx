@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { CONFIG } from '../core/config.ts';
 import { createController } from '../core/controller.ts';
+import { createJump } from '../core/jump.ts';
 import { SPACE_COLOR } from '../core/palette.ts';
 import { createSurface } from '../core/sphere.ts';
 import { MOON, WORLD_RADIUS } from '../core/worlds.ts';
@@ -23,6 +24,7 @@ export function Scene() {
   const look = MOON;
   const input = useKeyboardInput();
   const controller = useMemo(() => createController(0, 0), []);
+  const jump = useMemo(() => createJump(), []);
   const surface = useMemo(() => createSurface(WORLD_RADIUS, MOON.spawn.up, MOON.spawn.towardZ), []);
   const sun = look.sunDirection;
   return (
@@ -34,7 +36,7 @@ export function Scene() {
       tabIndex={0}
       role="application"
       aria-roledescription="world"
-      aria-label="On the Moon. Walk with W A S D or the arrow keys; hold Shift to walk slowly."
+      aria-label="On the Moon. Walk with W A S D or the arrow keys, hold Shift to walk slowly, press Space to jump."
     >
       <color attach="background" args={[SPACE_COLOR]} />
       <ambientLight intensity={0.35} />
@@ -52,8 +54,14 @@ export function Scene() {
         texture={look.texture}
         segments={[96, 64]}
       />
-      <SphereWalker controller={controller} surface={surface} input={input} />
-      <SurfaceCamera surface={surface} />
+      <SphereWalker
+        controller={controller}
+        surface={surface}
+        jump={jump}
+        input={input}
+        look={look}
+      />
+      <SurfaceCamera surface={surface} jump={jump} />
       <Sky look={look} />
     </Canvas>
   );

@@ -89,3 +89,16 @@ export const MOON: WorldLook = {
 };
 
 export const SUN_FROM_MOON = { angularRadius: sunNearEarth(), color: '#fff6e0' };
+
+/** How a body is named in a sentence: "the Moon", "the Sun", otherwise its name. */
+export function nameInSentence(id: BodyId): string {
+  const name = bodyById(id)?.name ?? id;
+  return id === 'moon' || id === 'sun' ? `the ${name}` : name;
+}
+
+/** Surface gravity from the data, m/s². */
+export function gravityOf(id: BodyId): number {
+  const g = bodyById(id)?.gravityMS2;
+  if (!(g && g > 0)) throw new Error(`No gravity for ${id}`);
+  return g;
+}

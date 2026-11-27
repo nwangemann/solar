@@ -51,6 +51,7 @@ CI runs `check` and the browser tests on every push and pull request (`.github/w
 - [Standards](docs/standards.md)
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
+- [Performance](docs/performance.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
 
 ## Licence

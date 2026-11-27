@@ -17,24 +17,29 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 
 ## Core modules
 
-| Module                                            | Purpose                                                                                                                                  |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `bodies/`                                         | The body catalogue, schema, source parsers (NSSDCA, Horizons, Wikidata) and normaliser; `BODIES` and `bodyById` read the committed data  |
-| `figure.ts`                                       | The figure's shape (`figureLayout`, every size from its radius and height, as in elemental) and its per-frame `FigureMotion`             |
-| `gait.ts`, `controller.ts`, `input.ts`, `damp.ts` | elemental's walk cycle, kinematic controller, key map and smoothing, copied unchanged (ADR 3)                                            |
-| `sphere.ts`                                       | Walking on a sphere: position as a unit vector with a parallel-transported tangent frame; runs the flat controller in that frame (ADR 4) |
-| `sky.ts`                                          | The sky from a world: seeded starfield, angular sizes, the camera-centred sky sphere (ADR 5)                                             |
-| `worlds.ts`                                       | Each world's look as data: surface colour and map, spawn point, Sun direction, bodies in its sky (the Moon so far)                       |
-| `config.ts`                                       | Tunable values: the figure's (elemental's) and the camera's                                                                              |
-| `palette.ts`                                      | Colours: the figure and space                                                                                                            |
-| `compare.ts`                                      | Compares one world's value with another's ("0.38× Earth"), at precision the data supports                                                |
+| Module                                            | Purpose                                                                                                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `bodies/`                                         | The body catalogue, schema, source parsers (NSSDCA, Horizons, Wikidata) and normaliser; `BODIES` and `bodyById` read the committed data   |
+| `figure.ts`                                       | The figure's shape (`figureLayout`, every size from its radius and height, as in elemental) and its per-frame `FigureMotion`              |
+| `gait.ts`, `controller.ts`, `input.ts`, `damp.ts` | elemental's walk cycle, kinematic controller, key map and smoothing, copied unchanged (ADR 3) except the Space jump in `input.ts` (ADR 6) |
+| `sphere.ts`                                       | Walking on a sphere: position as a unit vector with a parallel-transported tangent frame; runs the flat controller in that frame (ADR 4)  |
+| `sky.ts`                                          | The sky from a world: seeded starfield, angular sizes, the camera-centred sky sphere (ADR 5)                                              |
+| `worlds.ts`                                       | Each world's look as data: surface colour and map, spawn point, Sun direction, bodies in its sky (the Moon so far)                        |
+| `jump.ts`                                         | Jumping under a world's gravity: exact flight along the surface normal, landing squash, the first-jump note's wording (ADR 6)             |
+| `config.ts`                                       | Tunable values: the figure's (elemental's) and the camera's                                                                               |
+| `palette.ts`                                      | Colours: the figure and space                                                                                                             |
+| `compare.ts`                                      | Compares one world's value with another's ("0.38× Earth"), at precision the data supports                                                 |
 
 ## Scene
 
 `scene/Scene.tsx` holds the canvas and the Sun light, and puts the figure on the Moon. `scene/WorldSurface.tsx` draws a world from its `WorldLook`, with its surface map once loaded; `scene/Sky.tsx` draws the stars, the Sun and other bodies on a sphere that follows the camera (ADR 5). `scene/Figure.tsx` draws the figure from `core/figure.ts` at its parent's origin and applies the `FigureMotion` written each frame; `scene/SphereWalker.tsx` feeds held keys through the controller, `core/sphere.ts` and the gait, and sets the parent's position and rotation on the surface; `scene/SurfaceCamera.tsx` follows in the walker's tangent frame, with the surface as "down" (ADR 4). Frame priorities order the work: the walker (−1) moves, the figure (−0.5) poses, the camera (−0.25) follows, then the sky (0) centres on the camera. In production builds React Three Fiber sees only the three classes listed in `scene/threeCatalogue.ts` (ADR 3).
 
+## Interface and state
+
+`ui/NoticeLine.tsx` shows the scene's short notes (the first-jump comparison) in a polite live region; the scene posts them through `state/notice.ts`, a small external store read with `useSyncExternalStore`, so per-frame code never touches React state.
+
 ## Testing
 
 - **Unit tests** (Vitest) next to each `src/core` module. `figure.test.ts` pins the figure's sizes, colours and motion values to elemental's. The data parsers run against the raw source documents in `src/core/bodies/__fixtures__`, and a test validates the committed data against the schema.
-- **Browser tests** (Playwright) in `e2e/`, against the production build on port 4176.
+- **Browser tests** (Playwright) in `e2e/`, against the production build on port 4176: the app loads, and the first jump on the Moon announces the comparison with Earth.
 - `npm run check` runs types, lint, formatting, unit tests, `docs:check` (every dependency documented) and `size:check` (bundle ceilings); the pre-commit hook and CI run it.

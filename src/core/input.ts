@@ -4,7 +4,7 @@
  * and reads `moveIntent` each frame; nothing here touches the DOM.
  */
 
-export type MoveAction = 'forward' | 'back' | 'left' | 'right' | 'slow';
+export type MoveAction = 'forward' | 'back' | 'left' | 'right' | 'slow' | 'jump';
 
 /** WASD and the arrow keys are both always on; either Shift walks slowly. */
 export const KEY_MAP: Readonly<Record<string, MoveAction>> = {
@@ -18,11 +18,14 @@ export const KEY_MAP: Readonly<Record<string, MoveAction>> = {
   ArrowRight: 'right',
   ShiftLeft: 'slow',
   ShiftRight: 'slow',
+  Space: 'jump',
 };
 
 /** Keys held right now. A set of codes, so holding W and ArrowUp then releasing one keeps walking. */
 export interface InputState {
   held: Set<string>;
+  /** A jump key went down since the walker last took it (key repeat does not count). */
+  jumpQueued: boolean;
 }
 
 export interface MoveIntent {
@@ -36,7 +39,7 @@ export interface MoveIntent {
 }
 
 export function createInput(): InputState {
-  return { held: new Set() };
+  return { held: new Set(), jumpQueued: false };
 }
 
 export function createIntent(): MoveIntent {
@@ -46,6 +49,7 @@ export function createIntent(): MoveIntent {
 /** Records a key press or release. Returns true when the key is a movement key. */
 export function applyKey(state: InputState, code: string, down: boolean): boolean {
   if (!(code in KEY_MAP)) return false;
+  if (down && KEY_MAP[code] === 'jump' && !state.held.has(code)) state.jumpQueued = true;
   if (down) state.held.add(code);
   else state.held.delete(code);
   return true;
@@ -54,6 +58,14 @@ export function applyKey(state: InputState, code: string, down: boolean): boolea
 /** Releases every key, e.g. when the window loses focus and key-up events would be missed. */
 export function clearInput(state: InputState): void {
   state.held.clear();
+  state.jumpQueued = false;
+}
+
+/** True once per jump key press: the walker takes the press, so it acts on it once. */
+export function takeJump(state: InputState): boolean {
+  const queued = state.jumpQueued;
+  state.jumpQueued = false;
+  return queued;
 }
 
 function isHeld(state: InputState, action: MoveAction): boolean {

@@ -18,6 +18,7 @@ All on an M1 Pro in the preview pane, walking.
 | Plain test sphere, 48 × 32, flat-shaded      | 0.7 ms             | 1.0 ms | —                    | 67 / 253 KB                |
 | The Moon, untextured; stars, Sun disc, Earth | 0.6 ms             | 1.1 ms | 9                    | 67 / 258 KB                |
 | The Moon with its map; Earth mapped          | 0.3 ms             | 0.8 ms | 9                    | 67 / 258 KB                |
+| The Moon, walking and jumping                | 0.3 ms             | 0.8 ms | 9                    | 68 / 259 KB                |
 
 Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two feet: 7 meshes sharing two materials, drawn together where three can), the Moon, the stars (one `Points` object for 2,500 stars), the Sun's disc and Earth.
 

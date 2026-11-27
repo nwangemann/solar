@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MOON, SUN_FROM_MOON, WORLD_RADIUS, direction } from './worlds.ts';
+import {
+  MOON,
+  SUN_FROM_MOON,
+  WORLD_RADIUS,
+  direction,
+  gravityOf,
+  nameInSentence,
+} from './worlds.ts';
 
 const deg = (rad: number) => (rad * 180) / Math.PI;
 const dot = (a: { x: number; y: number; z: number }, b: typeof a) =>
@@ -37,5 +44,18 @@ describe('the Moon', () => {
     expect(direction(90, 0).y).toBeCloseTo(1, 12);
     expect(direction(0, 90).z).toBeCloseTo(1, 12);
     expect(direction(0, 0).x).toBeCloseTo(1, 12);
+  });
+});
+
+describe('names and gravity', () => {
+  it('names bodies as a sentence needs', () => {
+    expect(nameInSentence('moon')).toBe('the Moon');
+    expect(nameInSentence('sun')).toBe('the Sun');
+    expect(nameInSentence('mars')).toBe('Mars');
+  });
+
+  it('reads gravity from the data', () => {
+    expect(gravityOf('moon')).toBe(1.6);
+    expect(gravityOf('earth')).toBe(9.8);
   });
 });

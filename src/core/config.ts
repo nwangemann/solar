@@ -1,5 +1,6 @@
 import type { ControllerParams } from './controller.ts';
 import type { GaitParams } from './gait.ts';
+import type { JumpParams } from './jump.ts';
 
 /**
  * Tunable values. The character's are elemental's, copied unchanged (ADR 3): the figure must
@@ -50,6 +51,20 @@ export const CONFIG = {
     edgeBand: 0.6,
     edgePush: 6,
   } satisfies GaitParams & ControllerParams & { height: number; radius: number },
+  jump: {
+    /** Take-off speed, m/s, the same on every world: about 0.46 m high and 0.6 s on Earth. */
+    takeoffSpeed: 3,
+    /** Metres per world unit: the figure (0.62 units) stands about 1.2 m tall. */
+    metresPerUnit: 2,
+    /** Steering in the air, as a fraction of the ground's acceleration. */
+    airControl: 0.35,
+    /** A Space press this long before landing jumps again on touchdown, s. */
+    bufferTime: 0.12,
+    /** Landing squash on Earth and its cap (fractions of height), and the recovery rate, 1/s. */
+    landSquash: 0.12,
+    maxSquash: 0.25,
+    squashRate: 9,
+  } satisfies JumpParams,
   camera: {
     /** Vertical field of view on a world, degrees: wide enough to show the sky above the figure. */
     fov: 50,

@@ -36,6 +36,27 @@ body {
   color: #9da7b3;
 }
 
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 3rem;
+  z-index: 1;
+  width: min(34rem, calc(100% - 2rem));
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #e6edf3;
+  pointer-events: none;
+}
+
+.notice:not(:empty) {
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgb(13 17 23 / 0.85);
+}
+
 .credits {
   position: fixed;
   right: 0.75rem;

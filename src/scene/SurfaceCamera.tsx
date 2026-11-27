@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Quaternion, Vector3 } from 'three';
 import { CONFIG } from '../core/config.ts';
 import { damp } from '../core/damp.ts';
+import type { JumpState } from '../core/jump.ts';
 import { frameQuaternion, surfacePosition, type SurfaceState } from '../core/sphere.ts';
 
 const X_AXIS = new Vector3(1, 0, 0);
@@ -15,7 +16,7 @@ export const CAMERA_FRAME_PRIORITY = -0.25;
  * looks `lookUp` degrees above the figure, so the horizon and the sky are in view. Because the camera holds the frame the
  * controller runs in, "forward" on the keys is always away from the viewer, as on flat ground.
  */
-export function SurfaceCamera({ surface }: { surface: SurfaceState }) {
+export function SurfaceCamera({ surface, jump }: { surface: SurfaceState; jump: JumpState }) {
   const c = CONFIG.camera;
   const state = useMemo(() => {
     const frame = new Quaternion();
@@ -39,7 +40,8 @@ export function SurfaceCamera({ surface }: { surface: SurfaceState }) {
     const s = state;
     frameQuaternion(surface, s.target);
     s.frame.slerp(s.target, 1 - Math.exp(-c.followRate * dt));
-    surfacePosition(surface, s.targetFocus, c.focusHeight);
+    // Follow half a jump's height: the figure visibly rises, and stays in view on the Moon.
+    surfacePosition(surface, s.targetFocus, c.focusHeight + jump.height * 0.5);
     s.focus.set(
       damp(s.focus.x, s.targetFocus.x, c.followRate, dt),
       damp(s.focus.y, s.targetFocus.y, c.followRate, dt),

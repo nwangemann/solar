@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import { NoticeLine } from './ui/NoticeLine.tsx';
 
 // The scene (three, React Three Fiber) is its own chunk: the DOM shell paints first and the
 // scene streams in behind it (docs/adr/0003-scene-and-bundle.md).
@@ -14,6 +15,7 @@ export function App() {
       <Suspense>
         <Scene />
       </Suspense>
+      <NoticeLine />
       <footer className="credits">
         Surface maps: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>,{' '}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
