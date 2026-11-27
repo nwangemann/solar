@@ -31,11 +31,14 @@ export {
   Vector3,
   WebGLRenderer,
   // JSX elements used in src/scene
+  AmbientLight,
   CapsuleGeometry,
   DirectionalLight,
   Group,
-  HemisphereLight,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
+  Points,
+  PointsMaterial,
   SphereGeometry,
 } from 'three';

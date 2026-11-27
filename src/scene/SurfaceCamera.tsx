@@ -6,11 +6,13 @@ import { damp } from '../core/damp.ts';
 import { frameQuaternion, surfacePosition, type SurfaceState } from '../core/sphere.ts';
 
 const X_AXIS = new Vector3(1, 0, 0);
+/** After the walker (−1) and figure (−0.5), before the sky (0), which centres on the camera. */
+export const CAMERA_FRAME_PRIORITY = -0.25;
 
 /**
  * Follow camera on a world, with the surface as "down": it keeps the walker's tangent frame
  * (eased), sits behind and above the figure in it at the configured pitch and distance, and
- * looks at a point just above the figure's feet. Because the camera holds the frame the
+ * looks `lookUp` degrees above the figure, so the horizon and the sky are in view. Because the camera holds the frame the
  * controller runs in, "forward" on the keys is always away from the viewer, as on flat ground.
  */
 export function SurfaceCamera({ surface }: { surface: SurfaceState }) {
@@ -27,7 +29,7 @@ export function SurfaceCamera({ surface }: { surface: SurfaceState }) {
       target: new Quaternion(),
       targetFocus: new Vector3(),
       offset: new Vector3(0, Math.sin(pitch) * c.distance, Math.cos(pitch) * c.distance),
-      look: new Quaternion().setFromAxisAngle(X_AXIS, -pitch),
+      look: new Quaternion().setFromAxisAngle(X_AXIS, -pitch + (c.lookUp * Math.PI) / 180),
       scratch: new Vector3(),
     };
   }, [surface, c]);
@@ -46,6 +48,6 @@ export function SurfaceCamera({ surface }: { surface: SurfaceState }) {
     s.scratch.copy(s.offset).applyQuaternion(s.frame);
     camera.position.copy(s.focus).add(s.scratch);
     camera.quaternion.multiplyQuaternions(s.frame, s.look);
-  });
+  }, CAMERA_FRAME_PRIORITY);
   return null;
 }

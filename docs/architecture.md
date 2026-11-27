@@ -23,13 +23,15 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 | `figure.ts`                                       | The figure's shape (`figureLayout`, every size from its radius and height, as in elemental) and its per-frame `FigureMotion`             |
 | `gait.ts`, `controller.ts`, `input.ts`, `damp.ts` | elemental's walk cycle, kinematic controller, key map and smoothing, copied unchanged (ADR 3)                                            |
 | `sphere.ts`                                       | Walking on a sphere: position as a unit vector with a parallel-transported tangent frame; runs the flat controller in that frame (ADR 4) |
+| `sky.ts`                                          | The sky from a world: seeded starfield, angular sizes, the camera-centred sky sphere (ADR 5)                                             |
+| `worlds.ts`                                       | Each world's look as data: surface colour and map, spawn point, Sun direction, bodies in its sky (the Moon so far)                       |
 | `config.ts`                                       | Tunable values: the figure's (elemental's) and the camera's                                                                              |
-| `palette.ts`                                      | Colours: the figure, space and the test sphere                                                                                           |
+| `palette.ts`                                      | Colours: the figure and space                                                                                                            |
 | `compare.ts`                                      | Compares one world's value with another's ("0.38× Earth"), at precision the data supports                                                |
 
 ## Scene
 
-`scene/Scene.tsx` holds the canvas, lights and, for now, a plain test sphere. `scene/Figure.tsx` draws the figure from `core/figure.ts` at its parent's origin and applies the `FigureMotion` written each frame; `scene/SphereWalker.tsx` feeds held keys through the controller, `core/sphere.ts` and the gait, and sets the parent's position and rotation on the surface; `scene/SurfaceCamera.tsx` follows in the walker's tangent frame, with the surface as "down" (ADR 4). Frame priorities order the work: the walker (−1) moves, the figure (−0.5) poses, then the camera (0) follows. In production builds React Three Fiber sees only the three classes listed in `scene/threeCatalogue.ts` (ADR 3).
+`scene/Scene.tsx` holds the canvas and the Sun light, and puts the figure on the Moon. `scene/WorldSurface.tsx` draws a world from its `WorldLook`, with its surface map once loaded; `scene/Sky.tsx` draws the stars, the Sun and other bodies on a sphere that follows the camera (ADR 5). `scene/Figure.tsx` draws the figure from `core/figure.ts` at its parent's origin and applies the `FigureMotion` written each frame; `scene/SphereWalker.tsx` feeds held keys through the controller, `core/sphere.ts` and the gait, and sets the parent's position and rotation on the surface; `scene/SurfaceCamera.tsx` follows in the walker's tangent frame, with the surface as "down" (ADR 4). Frame priorities order the work: the walker (−1) moves, the figure (−0.5) poses, the camera (−0.25) follows, then the sky (0) centres on the camera. In production builds React Three Fiber sees only the three classes listed in `scene/threeCatalogue.ts` (ADR 3).
 
 ## Testing
 

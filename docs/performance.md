@@ -1,0 +1,27 @@
+# Performance
+
+The budget is in [standards](standards.md): 60 fps on an integrated-GPU laptop (frame time p95 under 16.7 ms), fewer than 50 draw calls in the idle scene, 100 KB gzipped JavaScript for the shell and 450 KB in total, and the figure moving within 2 s. This page records what the scene costs and how it is measured.
+
+## How it is measured
+
+- **Bundle:** `npm run size:check` prints gzipped JavaScript per package and fails above the ceilings.
+- **Frame work:** in the preview, wrap `requestAnimationFrame` so each callback is timed with `gl.finish()` after it, then walk the figure with key events for several seconds and take the median and 95th percentile. (The preview pane runs rAF at about 30 Hz, so the interval between frames says nothing about the scene's cost; the work inside each frame does.)
+- **Draw calls:** count calls to `drawElements` and `drawArrays` on the WebGL2 context over the same walk and divide by frames.
+
+## Measurements
+
+All on an M1 Pro in the preview pane, walking.
+
+| Scene                                        | Frame work, median | p95    | Draw calls per frame | Gzipped JS (shell / total) |
+| -------------------------------------------- | ------------------ | ------ | -------------------- | -------------------------- |
+| Flat test ground (figure only)               | 0.4 ms             | 0.9 ms | —                    | 67 / 253 KB                |
+| Plain test sphere, 48 × 32, flat-shaded      | 0.7 ms             | 1.0 ms | —                    | 67 / 253 KB                |
+| The Moon, untextured; stars, Sun disc, Earth | 0.6 ms             | 1.1 ms | 9                    | 67 / 258 KB                |
+
+Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two feet: 7 meshes sharing two materials, drawn together where three can), the Moon, the stars (one `Points` object for 2,500 stars), the Sun's disc and Earth.
+
+## What keeps it cheap
+
+- The starfield is one geometry and one draw call, built once from a seed.
+- Everything in the sky rides on one group that follows the camera; nothing in it is recomputed per frame.
+- Per-frame code reuses its vectors and quaternions (`core/sphere.ts` allocates nothing per step).

@@ -51,10 +51,16 @@ export const CONFIG = {
     edgePush: 6,
   } satisfies GaitParams & ControllerParams & { height: number; radius: number },
   camera: {
-    fov: 40,
-    /** Follow camera on a world: view angle above the local horizon, degrees, and distance. */
-    pitch: 48,
-    distance: 4,
+    /** Vertical field of view on a world, degrees: wide enough to show the sky above the figure. */
+    fov: 50,
+    /**
+     * Follow camera on a world: its angle above the figure's local horizon, degrees, and its
+     * distance. `lookUp` tilts the view above the figure, degrees, so the horizon and the sky
+     * (Earth from the Moon) are in view with the figure in the lower part of the screen.
+     */
+    pitch: 22,
+    distance: 3.4,
+    lookUp: 10,
     /** Height of the focus point above the figure's feet, and the follow rate, 1/s. */
     focusHeight: 0.4,
     followRate: 5,
