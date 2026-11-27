@@ -27,6 +27,9 @@ The preview pane runs `requestAnimationFrame` at about 30 Hz, so a frame-interva
 
 ## Gotchas
 
+- oxlint's React `immutability` rule rejects assigning a field of a `useMemo` object inside `useFrame` (`motion.lean = …`). Mutate through a function call instead (`updateMotion(motion, …)`, `vec.set(…)`); per-frame state still lives in reused objects.
+- A new lowercase JSX element (`<ringGeometry>`) needs its three class in `src/scene/threeCatalogue.ts`, or the production build breaks; `scripts/three-catalogue.test.ts` names the missing class.
+- To walk the figure from the page console, dispatch `KeyboardEvent`s on `window` by `code` (`keydown`, wait, `keyup`). To time frame work, wrap `requestAnimationFrame` and call `gl.finish()` on `document.querySelector('canvas').getContext('webgl2')`.
 - Prettier realigns markdown tables. A scripted edit that matches an old row text silently does nothing; find the row by its first cell, then run Prettier. `docs:check` catches a missing dependency row at commit time.
 - `npm run data` hits NSSDCA, Wikidata and JPL Horizons live (Horizons one request at a time, about 10 s). Run it only when refreshing data; tests use the raw documents in `src/core/bodies/__fixtures__/`. When a source changes layout the script fails by design: update the parser and the fixture together.
 - Fixtures are excluded from Prettier (`.prettierignore`) so they stay byte-exact; import HTML and text fixtures with `?raw`.
