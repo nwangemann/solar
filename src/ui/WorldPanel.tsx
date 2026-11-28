@@ -52,8 +52,13 @@ export default function WorldPanel() {
   const id = useSyncExternalStore(subscribeWorld, currentWorld);
   const view = useSyncExternalStore(subscribeView, currentView);
   const trip = useSyncExternalStore(subscribeTrip, currentTrip);
-  // Closed on this world; a new world opens it again.
+  // Closed on this world; a new world opens it again, even one it was closed on before.
   const [closedOn, setClosedOn] = useState<WorldId | null>(null);
+  const [shownFor, setShownFor] = useState(id);
+  if (shownFor !== id) {
+    setShownFor(id);
+    setClosedOn(null);
+  }
   const open = closedOn !== id;
   const panel = useRef<HTMLElement>(null);
   const shown = view === 'world' && !trip;

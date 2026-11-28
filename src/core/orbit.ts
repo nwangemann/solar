@@ -52,6 +52,11 @@ export function zoomOrbit(s: OrbitState, factor: number, l = ORBIT_LIMITS): void
   s.goalDistance = clamp(s.goalDistance * factor, l.minDistance, l.maxDistance);
 }
 
+/** Sets the goal distance to `distance` (within limits): a new framing that the camera eases to. */
+export function fitOrbit(s: OrbitState, distance: number, l = ORBIT_LIMITS): void {
+  s.goalDistance = clamp(distance, l.minDistance, l.maxDistance);
+}
+
 /** Eases the camera toward its goal over `dt` seconds; frame-rate independent. */
 export function stepOrbit(s: OrbitState, dt: number, l = ORBIT_LIMITS): void {
   const k = 1 - Math.exp(-l.rate * dt);

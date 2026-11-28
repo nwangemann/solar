@@ -1,5 +1,5 @@
 import { BODIES, bodyById, type Body, type BodyId } from './bodies/index.ts';
-import { formatNumber } from './worldFacts.ts';
+import { formatGravity, formatNumber } from './worldFacts.ts';
 import { isWorldId, type WorldId } from './worlds.ts';
 
 /**
@@ -177,7 +177,7 @@ export function explore(q: Query, rows: readonly Row[] = ROWS): Row[] {
 export function reading(row: Row, p: Property): string {
   const v = row[p];
   if (v === null) return '—';
-  return `${formatNumber(v)} ${PROPERTIES[p].unit}`;
+  return `${p === 'gravity' ? formatGravity(v) : formatNumber(v)} ${PROPERTIES[p].unit}`;
 }
 
 /** Why a property has no reading, or a note on how it was taken; null when none is needed. */

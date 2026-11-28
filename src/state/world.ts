@@ -13,6 +13,7 @@ let world: WorldId = DEFAULT_WORLD;
 let previous: WorldId | null = null;
 let started = false;
 const listeners = new Set<() => void>();
+const linkListeners = new Set<() => void>();
 
 /** Rewrites the address to the canonical link without a new history entry. */
 function canonicalise() {
@@ -30,6 +31,7 @@ function onHashChange() {
     for (const l of listeners) l();
   }
   canonicalise();
+  if (next) for (const l of linkListeners) l();
 }
 
 function start() {
@@ -64,4 +66,15 @@ export function subscribeWorld(onChange: () => void): () => void {
   start();
   listeners.add(onChange);
   return () => listeners.delete(onChange);
+}
+
+/**
+ * Called when the address names a world from outside the app: Back, Forward, a followed link or
+ * an edited address (travel's own `pushState` never fires it). Travel uses it to call off a trip
+ * and show that world.
+ */
+export function subscribeLink(onLink: () => void): () => void {
+  start();
+  linkListeners.add(onLink);
+  return () => linkListeners.delete(onLink);
 }

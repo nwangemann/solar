@@ -44,6 +44,16 @@ export function formatNumber(n: number): string {
   return NUMBER.format(n).replace('-', '−');
 }
 
+const ONE_DECIMAL = new Intl.NumberFormat('en-GB', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** Surface gravity as the fact sheets print it, to one decimal ("9.0" for Saturn, not "9"). */
+export function formatGravity(g: number): string {
+  return ONE_DECIMAL.format(g);
+}
+
 /** 10⁶ km as thousands of km, without float noise (0.363 × 1000). */
 const thousands = (e6: number) => Math.round(e6 * 1e6) / 1e3;
 
@@ -211,7 +221,7 @@ function diameter(b: Body): Fact {
 function gravity(b: Body): Fact {
   return {
     label: 'Surface gravity',
-    value: `${formatNumber(b.gravityMS2)} m/s²`,
+    value: `${formatGravity(b.gravityMS2)} m/s²`,
     ...(isGiant(b) ? { note: 'at the 1-bar level' } : {}),
     source: 'nssdca',
   };

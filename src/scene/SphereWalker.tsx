@@ -29,14 +29,21 @@ export const WALKER_FRAME_PRIORITY = -1;
 const Y_AXIS = new Vector3(0, 1, 0);
 
 /**
+ * Arrivals whose first-jump note has been shown, by their surface state (made once per arrival
+ * in Scene and kept while the system view is open), so leaving and reopening the world view
+ * does not show it again.
+ */
+const jumpNoted = new WeakSet<SurfaceState>();
+
+/**
  * The figure walking and jumping on a world: held keys drive `core/controller.ts` (speed,
  * heading, lean) in the body's tangent frame and `core/sphere.ts` carries it round the sphere;
  * Space jumps under the world's gravity (`core/jump.ts`), with less steering in the air;
  * `core/gait.ts` poses it as in elemental, arms up while airborne and a squash on landing.
  * The touch joystick and a tapped walk target steer it when no key is held.
  * Only the parent group is moved and turned; on a giant the figure stays on its platform. The
- * first jump on a world posts a note comparing it with the last world (at first, with Earth;
- * on Earth, with the Moon).
+ * first jump after each arrival posts a note comparing it with the last world (at first, with
+ * Earth; on Earth, with the Moon).
  */
 export function SphereWalker({
   controller,
@@ -65,8 +72,6 @@ export function SphereWalker({
   const motion = useMemo(() => createMotion(), []);
   const frame = useMemo(() => new Quaternion(), []);
   const heading = useMemo(() => new Quaternion(), []);
-  /** Worlds where the first-jump note has been shown. */
-  const jumpedOn = useRef(new Set<string>());
   const gravity = gravityOf(look.id);
   const airParams = useMemo<ControllerParams>(() => {
     const c = CONFIG.character;
@@ -84,8 +89,8 @@ export function SphereWalker({
     stepSurfaceWalker(surface, controller, intent, dt, jump.airborne ? airParams : p);
     if (cap) clampToCap(surface, cap.centre, cap.maxAngle);
     stepJump(jump, gravity, dt, CONFIG.jump);
-    if (jump.tookOff && !jumpedOn.current.has(look.id)) {
-      jumpedOn.current.add(look.id);
+    if (jump.tookOff && !jumpNoted.has(surface)) {
+      jumpNoted.add(surface);
       const ref = referenceWorld(look.id, previousWorld());
       showNotice(
         jumpNotice(

@@ -3,6 +3,7 @@ import {
   ORBIT_LIMITS,
   ORBIT_SNAP,
   createOrbit,
+  fitOrbit,
   orbitEye,
   stepOrbit,
   turnOrbit,
@@ -26,6 +27,15 @@ describe('orbit camera', () => {
     zoomOrbit(s, 1e-6);
     expect(s.goalDistance).toBe(ORBIT_LIMITS.minDistance);
     zoomOrbit(s, 1e6);
+    expect(s.goalDistance).toBe(ORBIT_LIMITS.maxDistance);
+  });
+
+  it('reframes to a new distance within limits, eased like a zoom', () => {
+    const s = createOrbit(0, 0.5, 100);
+    fitOrbit(s, 150);
+    expect(s.goalDistance).toBe(150);
+    expect(s.distance).toBe(100);
+    fitOrbit(s, 1e6);
     expect(s.goalDistance).toBe(ORBIT_LIMITS.maxDistance);
   });
 

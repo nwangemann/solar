@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WORLD_IDS } from './worlds.ts';
 import {
+  formatGravity,
   formatNumber,
   gravityComparison,
   kindLine,
@@ -144,5 +145,12 @@ describe('formatting', () => {
     expect(listOf(['A'])).toBe('A');
     expect(listOf(['A', 'B'])).toBe('A and B');
     expect(listOf(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+
+  it("prints gravity to the fact sheets' one decimal", () => {
+    expect(formatGravity(9)).toBe('9.0');
+    expect(formatGravity(11)).toBe('11.0');
+    expect(formatGravity(0.6)).toBe('0.6');
+    expect(formatGravity(274)).toBe('274.0');
   });
 });

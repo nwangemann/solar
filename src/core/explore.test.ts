@@ -116,6 +116,7 @@ describe('filter and sort', () => {
 describe('wording', () => {
   it('reads values with their units', () => {
     expect(reading(row('mars'), 'gravity')).toBe('3.7 m/s²');
+    expect(reading(row('saturn'), 'gravity')).toBe('9.0 m/s²');
     expect(reading(row('jupiter'), 'size')).toBe('142,984 km');
     expect(reading(row('earth'), 'distance')).toBe('149.6 million km');
     expect(reading(row('sun'), 'day')).toBe('—');

@@ -62,3 +62,20 @@ test('hides in the system view', async ({ page }) => {
   await page.keyboard.press('m');
   await expect(page.getByRole('complementary')).toHaveCount(0);
 });
+
+test('opens again on returning to a world it was closed on', async ({ page }) => {
+  await page.goto('/#/earth');
+  await expect(page.getByRole('complementary', { name: 'Earth' })).toBeVisible();
+  await page.locator('#scene').focus();
+  await page.keyboard.press('i');
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  await page.evaluate("location.hash = '#/moon'");
+  await expect(page.getByRole('complementary', { name: 'Moon' })).toBeVisible();
+  await page.evaluate("location.hash = '#/earth'");
+  await expect(page.getByRole('complementary', { name: 'Earth' })).toBeVisible();
+});
+
+test("prints gravity to the fact sheet's decimal", async ({ page }) => {
+  await page.goto('/#/saturn');
+  await expect(page.getByRole('complementary', { name: 'Saturn' })).toContainText('9.0 m/s²');
+});

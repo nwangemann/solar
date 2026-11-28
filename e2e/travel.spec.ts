@@ -90,3 +90,24 @@ test.describe('with reduced motion', () => {
     });
   });
 });
+
+test('Back in the system view shows that world, even mid-flight', async ({ page }) => {
+  await page.goto('/#/earth');
+  const scene = page.getByRole('application');
+  await expect(scene).toHaveAttribute('aria-label', /^On Earth\./);
+  await page.evaluate("location.hash = '#/mars'");
+  await expect(scene).toHaveAttribute('aria-label', /^On Mars\./);
+  // Back from the system view, with no trip: the view closes on Earth.
+  await openSystem(page);
+  await page.goBack();
+  await expect(scene).toHaveAttribute('aria-label', /^On Earth\./);
+  await expect(page).toHaveURL(/#\/earth$/);
+  // Forward mid-flight: the trip is called off and does not land later over the visitor's step.
+  await openSystem(page);
+  await page.getByRole('button', { name: 'Travel to Neptune' }).click();
+  await page.waitForTimeout(300);
+  await page.goForward();
+  await expect(scene).toHaveAttribute('aria-label', /^On Mars\./);
+  await page.waitForTimeout(3500);
+  await expect(page).toHaveURL(/#\/mars$/);
+});

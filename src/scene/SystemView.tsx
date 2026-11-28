@@ -21,6 +21,7 @@ import {
   orbitEye,
   stepOrbit,
   turnOrbit,
+  fitOrbit,
   zoomOrbit,
 } from '../core/orbit.ts';
 import { SPACE_COLOR } from '../core/palette.ts';
@@ -76,6 +77,9 @@ export default function SystemView({ input, here }: { input: InputState; here: W
   const date = useMemo(() => systemDate(), []);
   const layout = useMemo(() => systemLayout(date), [date]);
   const earth = layout.find((b) => b.id === 'earth')!;
+  // A pick unmounts the hovered body before its pointer-out runs: give the cursor back.
+  const canvas = useThree((st) => st.gl.domElement);
+  useEffect(() => () => void (canvas.style.cursor = ''), [canvas]);
   return (
     <>
       <color attach="background" args={[SPACE_COLOR]} />
@@ -335,12 +339,18 @@ function Labels({ layout, here }: { layout: SystemBody[]; here: WorldId }) {
       p: new Vector3(),
       placed: [] as { x: number; y: number; w: number; h: number }[],
       sizes: new Map<string, { w: number; h: number }>(),
+      /** The canvas size the label sizes were measured at; page zoom changes both. */
+      measuredAt: { width: 0, height: 0 },
     }),
     [],
   );
   useFrame(({ camera, size }) => {
     const s = state;
     s.placed.splice(0);
+    if (s.measuredAt.width !== size.width || s.measuredAt.height !== size.height) {
+      s.sizes.clear();
+      Object.assign(s.measuredAt, { width: size.width, height: size.height });
+    }
     const fov = (CONFIG.camera.fov * Math.PI) / 180;
     const pxPerUnit = size.height / 2 / Math.tan(fov / 2);
     for (const b of order) {
@@ -412,7 +422,14 @@ function OrbitCamera({ input }: { input: InputState }) {
     intent: createIntent(),
     eye: { x: 0, y: 0, z: 0 },
     target: { x: 0, y: 0, z: 0 },
+    /** Set once the visitor zooms; until then a resize or a turned phone frames the view again. */
+    zoomed: { by: false },
   }));
+
+  useEffect(() => {
+    if (state.zoomed.by) return;
+    fitOrbit(state.orbit, frameDistance(compressDistance(FRAME_AU) * 1.15, fov, aspect));
+  }, [state, fov, aspect]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -432,12 +449,15 @@ function OrbitCamera({ input }: { input: InputState }) {
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      state.zoomed.by = true;
       zoomOrbit(state.orbit, WHEEL_ZOOM ** e.deltaY);
     };
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === '+' || e.key === '=') zoomOrbit(state.orbit, 0.8);
       else if (e.key === '-' || e.key === '_') zoomOrbit(state.orbit, 1.25);
+      else return;
+      state.zoomed.by = true;
     };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);

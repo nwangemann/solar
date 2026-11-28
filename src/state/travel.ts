@@ -3,7 +3,7 @@ import { isWorldId, nameInSentence, type WorldId } from '../core/worlds.ts';
 import { prefersReducedMotion } from './motion.ts';
 import { showNotice } from './notice.ts';
 import { setView } from './view.ts';
-import { currentWorld, setWorld } from './world.ts';
+import { currentWorld, setWorld, subscribeLink } from './world.ts';
 
 /**
  * A trip between worlds (ADR 9). Picking a world in the system view starts one; the system view
@@ -32,6 +32,7 @@ export function currentTrip(): Trip | null {
 }
 
 export function subscribeTrip(onChange: () => void): () => void {
+  followLinks();
   listeners.add(onChange);
   return () => listeners.delete(onChange);
 }
@@ -88,6 +89,18 @@ export function takeDrop(id: BodyId): boolean {
   if (dropOnto !== id) return false;
   dropOnto = null;
   return true;
+}
+
+/**
+ * Back, Forward or a link to a world shows that world at once: a trip in flight is called off
+ * (so it can't land elsewhere and push a new entry over the visitor's Back) and the system view
+ * closes. Registered on first use of the travel store.
+ */
+let linked = false;
+function followLinks() {
+  if (linked || typeof window === 'undefined') return;
+  linked = true;
+  subscribeLink(leaveSystem);
 }
 
 /** Leaves the system view, calling off a trip in flight: the figure stays where it was. */
