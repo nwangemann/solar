@@ -39,12 +39,17 @@ Then open http://localhost:5173 (add `#/earth`, `#/jupiter` and so on to pick a 
 ```bash
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
 npm run test:e2e   # production build in headless Chromium
+npm run test:pages # the production build under /solar/, as GitHub Pages serves it
 npm run perf       # load and frame-time measurements on the GPU (docs/performance.md)
 npm run data       # refresh the body data from its sources (network)
 npm run textures   # convert hand-downloaded surface maps to WebP (needs cwebp)
 ```
 
-CI runs `check` and the browser tests on every push and pull request (`.github/workflows/check.yml`).
+CI runs `check`, the browser tests and the base-path test on every push and pull request (`.github/workflows/check.yml`).
+
+## Release
+
+Move the changelog's Unreleased entries under a new version heading, set `version` in `package.json`, then tag and push, for example `git tag v0.1.0 && git push origin v0.1.0`. The tag deploys itself to GitHub Pages (`.github/workflows/deploy.yml`, [ADR 15](docs/adr/0015-pages-deploy.md)); `main` alone never goes live.
 
 ## Docs
 

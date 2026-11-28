@@ -4,8 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 // own, so a preview server from another project is never tested by mistake.
 export default defineConfig({
   testDir: 'e2e',
-  // The measurements in e2e/perf run on their own: `npm run perf`.
-  testIgnore: '**/perf/**',
+  // The measurements in e2e/perf run on their own (`npm run perf`), and so does the build under
+  // the Pages base path in e2e/pages (`npm run test:pages`).
+  testIgnore: ['**/perf/**', '**/pages/**'],
   fullyParallel: true,
   // CI renders WebGL on the CPU: one worker keeps two scenes from sharing it.
   ...(process.env.CI ? { workers: 1 } : {}),

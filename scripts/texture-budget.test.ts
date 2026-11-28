@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { SYSTEM_IDS, smallMap } from '../src/core/system.ts';
 import { WORLDS, WORLD_IDS, type WorldLook } from '../src/core/worlds.ts';
 
 // The texture budget from ADR 7, checked against the files in `public/textures`: what a world
@@ -25,6 +26,13 @@ describe('texture budget (ADR 7)', () => {
     for (const id of WORLD_IDS)
       for (const path of arrivalMaps(WORLDS[id]))
         expect(existsSync(join(PUBLIC, path)), path).toBe(true);
+  });
+
+  it('bundles every small map the system view requests', () => {
+    for (const id of SYSTEM_IDS) {
+      const path = smallMap(id);
+      if (path) expect(existsSync(join(PUBLIC, path)), path).toBe(true);
+    }
   });
 
   it('loads at most 500 KB of maps on arriving at any world', () => {

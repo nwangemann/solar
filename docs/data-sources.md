@@ -36,7 +36,7 @@ All from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE
 | System view                                   | the planets' maps above                                              | `public/textures/<world>-small.webp`, 256 × 128 (Earth's 512 × 256), 0–6 KB each             |
 | Sun                                           | `2k_sun.jpg` (not downloaded yet)                                    | `public/textures/sun-small.webp`, 256 × 128; until then the Sun is plain                     |
 
-Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. Any map that fails to load leaves its world in its plain colour.
+Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. Neither the Sun nor Pluto requests a map until one is bundled (`UNMAPPED` in `core/system.ts`; take an id out once `npm run textures` has made its file), so the page asks for no missing files. Any map that fails to load leaves its world in its plain colour.
 
 ## Other values in the scene
 

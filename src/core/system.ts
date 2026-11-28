@@ -35,6 +35,18 @@ export const SYSTEM_IDS = [
 
 export type SystemId = (typeof SYSTEM_IDS)[number];
 
+/**
+ * Bodies with no small map bundled, drawn plain in the system view: no source map has been
+ * downloaded for the Sun or Pluto yet (docs/data-sources.md). Remove an id here once
+ * `npm run textures` has made its `<id>-small.webp`.
+ */
+const UNMAPPED: ReadonlySet<SystemId> = new Set<SystemId>(['sun', 'pluto']);
+
+/** A body's small map for the system view, or null when none is bundled. */
+export function smallMap(id: SystemId): string | null {
+  return UNMAPPED.has(id) ? null : `textures/${id}-small.webp`;
+}
+
 const ASTRO: Record<SystemId, AstroBody> = {
   sun: AstroBody.Sun,
   mercury: AstroBody.Mercury,

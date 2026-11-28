@@ -29,7 +29,13 @@ import { SPACE_COLOR } from '../core/palette.ts';
 import { SKY_DISTANCE, createStarfield } from '../core/sky.ts';
 import type { Vec3 } from '../core/sphere.ts';
 import { compressDistance } from '../core/scale.ts';
-import { orbitPath, systemLayout, type SystemBody, type SystemId } from '../core/system.ts';
+import {
+  orbitPath,
+  smallMap,
+  systemLayout,
+  type SystemBody,
+  type SystemId,
+} from '../core/system.ts';
 import { arcPoint, arcPoints, arcTangent, createArc, easeInOut } from '../core/travel.ts';
 import { WORLDS, WORLD_RADIUS, isWorldId, type WorldId } from '../core/worlds.ts';
 import { arrive, currentTrip, pickWorld, subscribeTrip } from '../state/travel.ts';
@@ -65,9 +71,6 @@ const TRAIL_SAMPLES = 96;
 const TRAIL_COLOR = '#ffd166';
 /** Gap between a body and its label, px. */
 const LABEL_GAP = 4;
-
-/** A world's small map for the system view, beside its surface map. */
-const smallMap = (id: SystemId) => `textures/${id}-small.webp`;
 
 /**
  * The system view (ADR 8): the Sun, the planets, the Moon and Pluto where they are today,
@@ -171,19 +174,24 @@ function Sun({ body }: { body: SystemBody }) {
       <meshBasicMaterial color={SUN_COLOR} toneMapped={false} />
     </mesh>
   );
+  const url = smallMap('sun');
   return (
     <group quaternion={pole} {...pickHandlers(body.id)}>
-      <KeepPlainOnError plain={plain}>
-        <Suspense fallback={plain}>
-          <MappedSun radius={body.radius} />
-        </Suspense>
-      </KeepPlainOnError>
+      {url ? (
+        <KeepPlainOnError plain={plain}>
+          <Suspense fallback={plain}>
+            <MappedSun radius={body.radius} url={url} />
+          </Suspense>
+        </KeepPlainOnError>
+      ) : (
+        plain
+      )}
     </group>
   );
 }
 
-function MappedSun({ radius }: { radius: number }) {
-  const map = useLoader(SurfaceMapLoader, import.meta.env.BASE_URL + smallMap('sun'));
+function MappedSun({ radius, url }: { radius: number; url: string }) {
+  const map = useLoader(SurfaceMapLoader, import.meta.env.BASE_URL + url);
   return (
     <mesh>
       <sphereGeometry args={[radius, 48, 32]} />
