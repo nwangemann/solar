@@ -131,8 +131,7 @@ export const SATURN_RINGS_KM = { inner: 74_658, outer: 136_775 };
 /**
  * The worlds. Spawn points sit away from the maps' stretched poles, with the camera to the
  * north (the figure faces the equator) except on the Moon, where the figure faces Earth. Sun
- * directions are fixed, plausible ones (each spawn in daylight) until positions come from the
- * ephemeris.
+ * directions are fixed, plausible ones (each spawn in daylight) and do not follow the date.
  */
 export const WORLDS = {
   mercury: {

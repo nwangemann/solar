@@ -19,6 +19,6 @@ Until now the figure walked only from the keyboard, so a phone could look but no
 ## Consequences
 
 - A phone can walk: tap where to go, or drag anywhere for a joystick. How it feels on a real phone is still to be judged by hand.
-- Steering adds a few dot products per frame and no allocations; walking to a tapped point measured 0.2 ms median, 0.3 ms p95 of frame work on the Moon in the preview pane.
+- Steering adds a few dot products per frame and no allocations; walking to a tapped point measured 0.2 ms median, 0.3 ms p95 of frame work on the Moon.
 - Total JavaScript grows by about 4 KB gzipped (the key map's chunk and the steering code in the scene's); the total ceiling rises from 300 to 304 KB, far under the 450 KB budget. The shell is unchanged at 68 KB.
 - Keys now taken: WASD and the arrows, Shift, Space, M, Escape, I, `/`, ⌘K or Ctrl+K, `?`, `[` and `]`.

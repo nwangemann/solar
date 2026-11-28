@@ -21,6 +21,6 @@ A visitor who knows which world they want should not have to find it in the syst
 ## Consequences
 
 - Total JavaScript grows by about 4 KB gzipped; the total ceiling rises from 296 to 300 KB, far under the 450 KB budget. The shell is unchanged.
-- The explorer is DOM only and adds no per-frame work (0.2 ms median, 0.7 ms p95 walking on the Moon in the preview pane).
+- The explorer is DOM only and adds no per-frame work (0.2 ms median, 0.7 ms p95 walking on the Moon).
 - On a phone the table scrolls sideways with the name column pinned.
 - ⌘K and `/` are taken, besides WASD and the arrows, Shift, Space, M, Escape and I.

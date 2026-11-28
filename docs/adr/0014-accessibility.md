@@ -16,7 +16,7 @@ The DOM interface was keyboard-usable from the start (ADRs 9 to 12), but three t
 - **The contrast check sees the scene.** elemental's helper stopped at the first opaque background up the tree, which here is the body's fill under the canvas, so it measured text against that dark fill and passed the title over Mars's tan sky at 1.05:1. It now stops below the body, whose colour the screenshot already shows wherever the canvas doesn't cover it.
 - **What the audit found** was fixed: the title, the map credits and the system view's date line get the same translucent dark backing as the buttons, so they hold AA over any sky and over white stars; the system view's labels and the view switch sit in landmarks of their own (`nav` "Worlds", `section` "View"), and the explorer's order button is named after its visible words ("Low to high, press to reverse"; WCAG 2.5.3).
 
-- **The first-visit hint is for sighted visitors only** (`scene/WalkHint.tsx`, added in the release round): it is `aria-hidden`, because the scene's own label already says how to walk, and a screen reader would otherwise hear the controls twice. It holds still under reduced motion (no fade).
+- **The first-visit hint is for sighted visitors only** (`scene/WalkHint.tsx`, added before the first release): it is `aria-hidden`, because the scene's own label already says how to walk, and a screen reader would otherwise hear the controls twice. It holds still under reduced motion (no fade).
 
 ## Consequences
 

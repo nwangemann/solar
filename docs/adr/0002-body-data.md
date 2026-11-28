@@ -17,4 +17,4 @@ The app compares worlds by their physical and orbital values, and gravity drives
 
 ## Consequences
 
-The fact sheet's precision (Mars gravity 3.7 m/s², not 3.721) is enough for comparisons and the jump, but not for precise orbits; positions will come from astronomy-engine instead. Parsing HTML is brittle by nature: the loud failures and fixtures make a layout change a quick fix rather than silent drift. Adding moons later needs a second source, since the planetary table covers only our Moon.
+The fact sheet's precision (Mars gravity 3.7 m/s², not 3.721) is enough for comparisons and the jump, but not for precise orbits; positions come from astronomy-engine instead (ADR 8). Parsing HTML is brittle by nature: the loud failures and fixtures make a layout change a quick fix rather than silent drift. Adding moons later needs a second source, since the planetary table covers only our Moon.

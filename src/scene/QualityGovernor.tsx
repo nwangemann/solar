@@ -7,7 +7,7 @@ import { createQuality, stepQuality } from '../core/quality.ts';
  * applies a new device pixel ratio only when the governor changes it (a handful of times at
  * most). The ratio starts at the display's own, capped at 2. `?quality=off` pins the ratio, for
  * measuring frame work at full resolution where the frame loop is throttled (headless browsers,
- * the embedded preview at about 30 Hz), which the governor cannot tell from a slow GPU.
+ * an embedded browser pane at about 30 Hz), which the governor cannot tell from a slow GPU.
  * Renders nothing.
  */
 const pinned = new URLSearchParams(window.location.search).get('quality') === 'off';

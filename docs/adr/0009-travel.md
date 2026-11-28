@@ -16,7 +16,7 @@ The system view shows every world where it is today, but the figure could only c
 - **Reduced motion snaps.** With `prefers-reduced-motion: reduce`, picking a world puts the figure on it at once, without the flight or the drop.
 - **Deep links accept three spellings** (`core/worlds.ts`): the id (`#/mars`), the name in any case (`#/Mars`) and the NAIF id that JPL Horizons uses (`#/499`). The leading `/` is optional. The address is then rewritten to the canonical `#/mars` without a new history entry. An unknown link keeps the current world.
 - **The address follows the world** (`state/world.ts`): arriving by travel adds a history entry, so Back returns to the last world. Back, Forward or a followed link while the system view is open shows that world at once: a trip in flight is called off rather than landing later and pushing an entry over the visitor's step (`subscribeLink`). The store also keeps the previous world, and the first jump after each arrival compares with it (once per arrival, not again after a visit to the system view).
-- **Earth is the default world**, as the plan decided: it is the familiar baseline for every comparison, and the Moon is the natural first trip.
+- **Earth is the default world**: it is the familiar baseline for every comparison, and the Moon is the natural first trip.
 - **The figure keeps its place while the system view is open.** Its surface position, heading and jump state are made per world above the views, so opening and closing the system view no longer respawns it (ADR 8 noted the respawn).
 
 ## Consequences

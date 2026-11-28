@@ -22,13 +22,13 @@ The budget is in [standards](standards.md) and the decisions behind this page in
   - `perf:earth`, `perf:moon`, `perf:saturn`: frame work walking (forward, turning, a jump) for about six seconds with the maps loaded and the pixel ratio pinned (`?quality=off`): frames, median, p95 and worst, and the most draw calls in a frame. Held to 8 ms p95 and under 50 calls.
   - `perf:system`: the same in the system view while turning and zooming out; `perf:trip`: during a trip from Earth to Saturn, landing included.
   - `perf:governor`: the pixel ratio after walking for six seconds with the governor on, which must still be the display's own where frames are fast.
-- **Frame work** is the time inside each `requestAnimationFrame` callback with `gl.finish()` after it, so the GPU's share is counted; the interval between frames says nothing about cost where the loop is throttled (the preview pane runs at about 30 Hz). **Draw calls** are counted by wrapping the WebGL2 draw functions.
+- **Frame work** is the time inside each `requestAnimationFrame` callback with `gl.finish()` after it, so the GPU's share is counted; the interval between frames says nothing about cost where the loop is throttled (an embedded browser pane can run at about 30 Hz). **Draw calls** are counted by wrapping the WebGL2 draw functions.
 - **`?perf`** on any build shows draw calls, triangles, mean and p95 frame interval and the pixel ratio in an overlay, also on its `data-*` attributes. **`?quality=off`** pins the pixel ratio.
-- By hand in the preview: the same timing wrapper from the page console, walking with key events (the solar-dev skill describes it).
+- By hand: the same timing wrapper from the page console, walking with `KeyboardEvent`s dispatched on `window`.
 
 ## Adaptive resolution
 
-`scene/QualityGovernor.tsx` (from elemental) starts at the display's pixel ratio capped at 2 and, after 2 s, averages frame intervals over one-second windows: below about 45 fps it steps down by 0.25 (to 0.75 at the least), above about 57 fps back up, and it settles after three changes of direction. A frame loop capped at 30 Hz (a battery saver, the embedded preview) reads as slow and lowers the ratio although it would not help; `?quality=off` pins it.
+`scene/QualityGovernor.tsx` (from elemental) starts at the display's pixel ratio capped at 2 and, after 2 s, averages frame intervals over one-second windows: below about 45 fps it steps down by 0.25 (to 0.75 at the least), above about 57 fps back up, and it settles after three changes of direction. A frame loop capped at 30 Hz (a battery saver, an embedded browser pane) reads as slow and lowers the ratio although it would not help; `?quality=off` pins it.
 
 ## The latest run
 
@@ -51,7 +51,7 @@ The worst frame of a trip is the landing: the new world's shaders and maps go to
 
 ## Earlier measurements
 
-All on an M1 Pro, walking: in the preview pane up to the Moon with jumps, then in headless Chromium on the GPU (the same timing script), which reads a little higher than the pane.
+All on an M1 Pro, walking: in an embedded Chromium pane up to the Moon with jumps, then in headless Chromium on the GPU (the same timing script), which reads a little higher.
 
 | Scene                                        | Frame work, median | p95    | Draw calls per frame | Gzipped JS (shell / total) |
 | -------------------------------------------- | ------------------ | ------ | -------------------- | -------------------------- |
@@ -71,27 +71,27 @@ Where the draw calls go on the Moon: the figure (body, two eyes, two arms, two f
 
 Maps load after the scene, each behind a plain-coloured sphere, so they never delay the first move, and a world requests only its own maps. The budget and the choice of WebP over KTX2 are in ADR 7: 2048 × 1024 for a surface the figure walks on, 256–512 px for a body in another world's sky, at most 500 KB of maps on arriving at a world and 3 MB for all of them.
 
-All 2048 × 1024 at WebP quality 70 unless noted; 1.4 MB in all. The most a world loads on arrival is 415 KB (the Moon with Earth in its sky).
+All 2048 × 1024 at WebP quality 70 unless noted; 1.3 MB in all. The most a world loads on arrival is 425 KB (the Moon with Earth in its sky).
 
 | File                                                    | Size         |
 | ------------------------------------------------------- | ------------ |
-| `mercury.webp`                                          | 291 KB       |
-| `venus.webp`                                            | 195 KB       |
-| `earth.webp`                                            | 95 KB        |
-| `moon.webp`                                             | 400 KB       |
-| `mars.webp`                                             | 130 KB       |
-| `jupiter.webp`                                          | 72 KB        |
+| `mercury.webp`                                          | 298 KB       |
+| `venus.webp`                                            | 200 KB       |
+| `earth.webp`                                            | 97 KB        |
+| `moon.webp`                                             | 410 KB       |
+| `mars.webp`                                             | 133 KB       |
+| `jupiter.webp`                                          | 74 KB        |
 | `saturn.webp`                                           | 20 KB        |
 | `uranus.webp`                                           | 6 KB         |
-| `neptune.webp`                                          | 11 KB        |
+| `neptune.webp`                                          | 12 KB        |
 | `saturn-rings.webp` (1024 × 63, quality 80, with alpha) | 10 KB        |
 | `earth-small.webp` (512 × 256, quality 82)              | 15 KB        |
-| `moon-small.webp` (256 × 128, quality 82)               | 7 KB         |
+| `moon-small.webp` (256 × 128, quality 82)               | 8 KB         |
 | System view: seven `<world>-small.webp` (256 × 128)     | 20 KB in all |
 
 ## System view
 
-Measured 2026-11-27 in the preview pane (Apple GPU), whole system in view: 0.4 ms median, 1.5 ms p95 of frame work. About 25 draw calls: eleven bodies, ten orbit lines, Saturn's rings, the marker and the stars. Orbits and positions are computed once when the view opens (11 bodies, 256 samples per orbit: 7–10 ms in the browser).
+Measured 2026-11-27 in an embedded Chromium pane (Apple GPU), whole system in view: 0.4 ms median, 1.5 ms p95 of frame work. About 25 draw calls: eleven bodies, ten orbit lines, Saturn's rings, the marker and the stars. Orbits and positions are computed once when the view opens (11 bodies, 256 samples per orbit: 7–10 ms in the browser).
 
 During a trip (ADR 9), measured 2026-11-27 in headless Chromium on the Apple GPU, Earth to Saturn: 0.6 ms median, 0.9 ms p95 of frame work. The trip adds the figure (7 meshes) and one trail line; the arc's points are computed once when it starts. The eleven name labels are DOM buttons moved with a CSS transform each frame; their sizes are measured once.
 
@@ -103,12 +103,12 @@ During a trip (ADR 9), measured 2026-11-27 in headless Chromium on the Apple GPU
 
 ## World panel
 
-The panel is DOM only and renders when the world changes, not per frame. Measured 2026-11-27 in the preview pane (Apple GPU), walking on Earth with the panel open: 0.3 ms median, 0.8 ms p95 of frame work, the same as without it. Its chunk and the shared wording add about 4 KB gzipped (ADR 10).
+The panel is DOM only and renders when the world changes, not per frame. Measured 2026-11-27 in an embedded Chromium pane (Apple GPU), walking on Earth with the panel open: 0.3 ms median, 0.8 ms p95 of frame work, the same as without it. Its chunk and the shared wording add about 4 KB gzipped (ADR 10).
 
 ## Explorer
 
-The explorer is DOM only and renders only while open. Measured 2026-11-27 in the preview pane (Apple GPU), walking on the Moon with it closed after use: 0.2 ms median, 0.7 ms p95 of frame work. Its chunk adds about 4 KB gzipped (ADR 11).
+The explorer is DOM only and renders only while open. Measured 2026-11-27 in an embedded Chromium pane (Apple GPU), walking on the Moon with it closed after use: 0.2 ms median, 0.7 ms p95 of frame work. Its chunk adds about 4 KB gzipped (ADR 11).
 
 ## Input
 
-Tap-to-walk steers with a few dot products per frame and allocates nothing; the marker is one mesh, drawn only while a walk target is live. Measured 2026-11-27 in the preview pane (Apple GPU), walking to a tapped point on the Moon: 0.2 ms median, 0.3 ms p95 of frame work. The key map's chunk and the steering code add about 4 KB gzipped (ADR 12).
+Tap-to-walk steers with a few dot products per frame and allocates nothing; the marker is one mesh, drawn only while a walk target is live. Measured 2026-11-27 in an embedded Chromium pane (Apple GPU), walking to a tapped point on the Moon: 0.2 ms median, 0.3 ms p95 of frame work. The key map's chunk and the steering code add about 4 KB gzipped (ADR 12).

@@ -14,11 +14,12 @@ Gravity is the one piece of a world's data the visitor should feel rather than r
 - **Exact flight.** `core/jump.ts` integrates the parabola exactly for constant gravity, along the surface normal, so the peak and the flight time do not depend on frame rate. Gravity does not weaken with height; at these heights the difference is far below a pixel.
 - **Steering in the air** keeps 35 % of the ground's acceleration, so a jump keeps its momentum but can still be nudged. A press up to 0.12 s before landing jumps again on touchdown.
 - **The body reacts.** The gait's arms-up gesture (elemental's) rises on take-off and the feet stop stepping; landing squashes the body by 12 % of its height on Earth, scaled by √(g / Earth's) and capped at 25 %, so heavy worlds land harder.
-- **A note on the first jump on each world** compares it with Earth (with the last world once travel exists): "On the Moon you jump 6.1× as high as on Earth and stay up 6.1× as long. Gravity here is 1.6 m/s², 0.16× Earth's (NASA)." It is a polite live region, so screen readers announce it, and it clears after 8 s. The scene posts it through a small external store (`state/notice.ts`) rather than React state.
+- **A note on the first jump on each world** compares it with Earth: "On the Moon you jump 6.1× as high as on Earth and stay up 6.1× as long. Gravity here is 1.6 m/s², 0.16× Earth's (NASA)." It is a polite live region, so screen readers announce it, and it clears after 8 s. The scene posts it through a small external store (`state/notice.ts`) rather than React state.
 - **Input:** Space jumps (`core/input.ts` gains a `jump` action and a once-per-press queue that ignores key repeat). This is the one change to elemental's copied input module.
 
 ## Consequences
 
 - On worlds with strong gravity the jump is barely visible (Jupiter: 0.19 m, 0.26 s). That is the honest result and part of the lesson; the landing squash carries the "heavy" feel.
-- The first-jump note always compares with Earth until travel (step 1.8) gives a last world.
+- The first-jump note always compares with Earth.
+  - Amended 2026-11-27 (ADR 9): it compares with the world the figure came from, and with Earth only before any trip.
 - Walking and jumping on the Moon costs 0.3 ms median frame work, the same as walking ([performance](../performance.md)).

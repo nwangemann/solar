@@ -1,4 +1,4 @@
-// The `three` namespace React Three Fiber sees in production builds (docs/adr/0003-scene-and-bundle.md).
+// The `three` namespace React Three Fiber sees in production builds (docs/adr/0003-scene-and-figure.md).
 // R3F does `import * as THREE from 'three'` and `extend(THREE)`, which keeps every three export
 // alive. `scripts/three-catalogue.ts` points R3F's `three` import here instead, so the bundler can
 // tree-shake the rest; `scripts/three-catalogue.test.ts` checks both lists. Two groups of names belong here:

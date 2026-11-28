@@ -22,18 +22,19 @@ The figure has to stand on all ten landable bodies: Mercury, Venus, Earth, the M
   - The Sun's disc keeps its true size from each world: 0.53° from Earth, 0.018° from Neptune.
   - Below a pixel the disc can't be seen, so a 4-pixel point marks the Sun as well, standing for its brightness, not its size.
   - Sunlight is the same strength on every world, so each one reads. Real sunlight falls with the square of the distance (Neptune gets 1/900 of Earth's), and the docs say the light is not to scale.
-  - Sun directions are fixed, plausible ones that put each spawn in daylight with the light on the camera's side. They are real once positions come from the ephemeris.
-- **A world is reached by link for now.** `#/mars` opens Mars (`worldFromHash`), and changing the hash switches world. The Moon stays the default until travel lands the figure on Earth. A new world rebuilds the world's part of the scene, and the canvas stays.
+  - Sun directions are fixed, plausible ones that put each spawn in daylight with the light on the camera's side. They do not follow the date; taking them from the ephemeris is a later option.
+- **A world is reached by link.** `#/mars` opens Mars (`worldFromHash`), and changing the hash switches world. The Moon is the default. A new world rebuilds the world's part of the scene, and the canvas stays.
+  - Amended 2026-11-27 (ADR 9): travel from the system view also changes world, and Earth is the default.
 - **Texture format: WebP, not KTX2.**
   - KTX2 (Basis Universal) would cut GPU memory about fourfold. But it needs three's KTX2 loader and the Basis transcoder, a WebAssembly module of a few hundred kilobytes, on top of the scene's 262 KB of JavaScript. Its compact mode (ETC1S) is known for visible block artefacts at sizes near WebP's. KTX2 was not measured here: its encoders are not installed.
   - Only one world's maps are in memory at a time: a 2048 × 1024 map with mipmaps is about 11 MB of GPU memory, which an integrated GPU handles easily.
-  - KTX2 comes back if the system view (step 1.7) needs many large maps at once.
+  - KTX2 comes back if a view needs many large maps at once. The system view (ADR 8) uses 256 px maps and does not.
 - **Texture budget:**
   - A walkable surface or cloud deck is 2048 × 1024 (the camera is close to a small world, and 1k looked soft on the Moon).
   - A body in another world's sky is 256–512 px wide, because it is a few dozen pixels on screen.
   - The rings are 1024 px wide.
   - At most 500 KB of maps load on arriving at a world, and the bundled maps together stay under 3 MB.
-- **Lazy loading:** a world requests only its own maps, after the scene has drawn, each behind a plain-coloured stand-in. A map that fails to load (offline, not yet bundled) leaves the stand-in in place: Pluto has no map yet and stays plain, with a public-domain New Horizons map as a later option.
+- **Lazy loading:** a world requests only its own maps, after the scene has drawn, each behind a plain-coloured stand-in. A map that fails to load leaves the stand-in in place. Pluto has no bundled map and stays plain, with a public-domain New Horizons map as a later option.
 
 ## Consequences
 

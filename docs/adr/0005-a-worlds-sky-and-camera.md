@@ -14,11 +14,11 @@ On a world the visitor should see where they are: the curve of the ground, the b
 - **True apparent sizes.** A body's angular radius comes from its radius and distance in the committed data (`core/sky.ts`, `core/worlds.ts`). Earth from the Moon is 1.9° across and the Sun 0.53°, as in reality. Nothing in a world's sky is exaggerated, so nothing there needs a "not to scale" note.
 - **The starfield is procedural:** 2,500 seeded points, evenly spread, mostly faint, tinted warm to cool. It is a stand-in, not a catalogue; a real catalogue is a later option.
 - **Light:** one directional light from the Sun's direction and a faint ambient standing in for earthshine, so the night side and the figure's shaded side stay readable. No hemisphere (sky) light on an airless world.
-- **Fixed directions for now.** The Moon keeps one face to Earth, so Earth stays over longitude 0 (+x in the world's frame, where three's sphere puts the map's centre). The Sun's direction is a fixed, plausible one until positions come from the ephemeris.
+- **Fixed directions.** The Moon keeps one face to Earth, so Earth stays over longitude 0 (+x in the world's frame, where three's sphere puts the map's centre). The Sun's direction on a world is a fixed, plausible one and does not follow the date.
 
 ## Consequences
 
 - The figure starts on the Moon's equator 82° east of the point under Earth, away from the map's stretched poles, with Earth 8° above the horizon straight ahead (walking forward walks toward it); walk round the world and it sets behind the limb.
 - The camera's look differs from elemental's; only the figure is required to match.
 - The Moon scene costs 9 draw calls and 0.6 ms median frame work ([performance](../performance.md)).
-- When the Sun's direction comes from astronomy-engine, the Moon's light and Earth's phase will match the date; the fixed direction is the one thing here that is not real.
+- The fixed Sun direction is the one thing here that is not real. Taking it from astronomy-engine would make the Moon's light and Earth's phase match the date.

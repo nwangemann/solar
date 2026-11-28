@@ -34,7 +34,7 @@ All from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE
 | Saturn's rings                                | `2k_saturn_ring_alpha.png` (radial strip with alpha)                 | `public/textures/saturn-rings.webp`, 1024 px wide                                            |
 | Venus from space (cloud tops)                 | `2k_venus_atmosphere.jpg`                                            | `public/textures/venus-small.webp`, 256 × 128, for the system view                           |
 | System view                                   | the planets' maps above                                              | `public/textures/<world>-small.webp`, 256 × 128 (Earth's 512 × 256), 0–6 KB each             |
-| Sun                                           | `2k_sun.jpg` (not downloaded yet)                                    | `public/textures/sun-small.webp`, 256 × 128; until then the Sun is plain                     |
+| Sun                                           | `2k_sun.jpg` (not bundled)                                           | `public/textures/sun-small.webp`, 256 × 128, once bundled; the Sun is drawn plain            |
 
 Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a public-domain New Horizons mosaic is a later option. Neither the Sun nor Pluto requests a map until one is bundled (`UNMAPPED` in `core/system.ts`; take an id out once `npm run textures` has made its file), so the page asks for no missing files. Any map that fails to load leaves its world in its plain colour.
 
@@ -46,11 +46,11 @@ Solar System Scope has no map of Pluto: it is drawn in a plain colour, and a pub
 | Angular sizes of the Sun, Earth and the Moon in a world's sky                                        | Computed from the diameters and mean distances in `src/data/bodies.json`                                                  |
 | Sky colours by day, atmosphere glow colours, light strength                                          | Illustrative, chosen for this project; not measured and not to scale (ADR 7)                                              |
 
-NASA's public-domain maps are preferred where they can be had. The CGI Moon Kit (NASA SVS 4720) refuses downloads outside its own pages as of 2026-11-27, so the Moon uses Solar System Scope's map for now. Neither host allows scripted downloads: the source JPEGs are downloaded by hand into the git-ignored `dev/textures-src/`, and `npm run textures` converts them with `cwebp` (libwebp), skipping any source that is missing. The WebP output is committed.
+NASA's public-domain maps are preferred where they can be had. The CGI Moon Kit (NASA SVS 4720) refuses downloads outside its own pages as of 2026-11-27, so the Moon uses Solar System Scope's map. Neither host allows scripted downloads: the source JPEGs are downloaded by hand into `textures-src/` at the repository root, which is git-ignored, and `npm run textures` converts them with `cwebp` (libwebp), skipping any source that is missing. The WebP output is committed.
 
 Every map is equirectangular with longitude 0 at its centre, which three's sphere places on +x. The Moon keeps that face toward Earth.
 
-## Planned
+## Positions
 
 The system view's positions and rotation axes come from [astronomy-engine](https://github.com/cosinekitty/astronomy) 2.1.19 (MIT), computed in the browser for the moment the view opens: VSOP87 for the planets, a lunar theory for the Moon, an integrated orbit for Pluto and the IAU WGCCRE 2015 rotation axes. Distances and sizes in that view are not to scale (ADR 8); directions are.
 

@@ -27,6 +27,9 @@ dist-pages
 # Process notes stay local
 /dev/
 
+# Hand-downloaded surface maps, converted by `npm run textures`
+/textures-src/
+
 # Tests and env
 test-results/
 playwright-report/

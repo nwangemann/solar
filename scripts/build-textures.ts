@@ -1,5 +1,5 @@
 /**
- * Converts the downloaded surface maps in `dev/textures-src/` into the WebP files the app loads
+ * Converts the downloaded surface maps in `textures-src/` into the WebP files the app loads
  * from `public/textures/`. The sources are downloaded by hand (the hosts refuse scripted
  * downloads); their origin and licence are in `docs/data-sources.md` and `THIRD_PARTY_NOTICES.md`.
  * Needs `cwebp` (libwebp) on PATH. Run with `npm run textures` only when a map changes; the
@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SOURCE_DIR = 'dev/textures-src';
+const SOURCE_DIR = 'textures-src';
 const OUT_DIR = 'public/textures';
 
 interface Map {

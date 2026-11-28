@@ -5,7 +5,7 @@
 
 ## Context
 
-The budget in the standards (60 fps on an integrated-GPU laptop, under 50 draw calls, 100 KB of shell JavaScript and 450 KB in all, the figure moving within 2 s) had been checked by hand in the preview, one scene at a time, and the texture budget of ADR 7 only when maps were added. Nothing stopped a slow GPU from dropping frames, nothing measured load, and reduced motion was followed by travel and the tap marker but not by the system view's camera. elemental had solved the same problems with a pixel-ratio governor, a `?perf` overlay and a Playwright perf script; its figure and input are already copied here (ADRs 3 and 12).
+The budget in the standards (60 fps on an integrated-GPU laptop, under 50 draw calls, 100 KB of shell JavaScript and 450 KB in all, the figure moving within 2 s) had been checked by hand, one scene at a time, and the texture budget of ADR 7 only when maps were added. Nothing stopped a slow GPU from dropping frames, nothing measured load, and reduced motion was followed by travel and the tap marker but not by the system view's camera. elemental had solved the same problems with a pixel-ratio governor, a `?perf` overlay and a Playwright perf script; its figure and input are already copied here (ADRs 3 and 12).
 
 ## Decision
 
@@ -20,5 +20,5 @@ The budget in the standards (60 fps on an integrated-GPU laptop, under 50 draw c
 
 - Measured 2026-11-27 (docs/performance.md): the figure moves 0.52 s after navigation on the fast connection and 2.1 s on the slow one; frame work is 0.3–0.8 ms median and 0.8–1.8 ms p95 in every scene, with 10–33 draw calls. The JavaScript stays at 68 KB for the shell and 303 KB in all (ceilings unchanged at 68 and 304).
 - The landing frame of a trip takes about 40 ms (the new world's shaders and maps go to the GPU), one dropped frame at the moment the drop starts. Warming the next world's materials during the flight would hide it.
-- In a browser that caps the frame loop at 30 Hz (a battery saver, the embedded preview) the governor reads the slow interval as a slow GPU and lowers the resolution, though it would not help; elemental accepted the same. `?quality=off` pins it when measuring.
+- In a browser that caps the frame loop at 30 Hz (a battery saver, an embedded browser pane) the governor reads the slow interval as a slow GPU and lowers the resolution, though it would not help; elemental accepted the same. `?quality=off` pins it when measuring.
 - The governor works on intervals, so it cannot tell GPU cost from a busy main thread; both are helped by fewer pixels only when the GPU is the limit.

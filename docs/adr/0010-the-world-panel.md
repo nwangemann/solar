@@ -21,6 +21,6 @@ Landing on a world should wake its data, as stepping on a tile does in elemental
 ## Consequences
 
 - Total JavaScript grows by about 4 KB gzipped (the panel, its wording and the shared data module). The total ceiling rises from 292 to 296 KB, far under the 450 KB budget; the shell is unchanged.
-- The panel is DOM only; frame work with it open is unchanged (0.3 ms median, 0.8 ms p95 walking on Earth in the preview pane).
-- On a phone it covers the top of the screen, capped at 45% of the height; touch input comes in a later step.
+- The panel is DOM only; frame work with it open is unchanged (0.3 ms median, 0.8 ms p95 walking on Earth).
+- On a phone it covers the top of the screen, capped at 45% of the height. Touch input is ADR 12.
 - A ranked line from the five properties can be dull for a world that leads none of them (Mars, Uranus); more properties, or hand-written lines, can come later without changing the panel.

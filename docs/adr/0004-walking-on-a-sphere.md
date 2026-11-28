@@ -19,4 +19,4 @@ The figure walks all the way round small spherical worlds. Its feel (acceleratio
 
 - Walking a closed loop that encloses area turns the frame (the holonomy of a sphere: an equator–pole–equator triangle turns it by a right angle). On screen this is the camera slowly turning with the walk, which is what walking round a ball looks like; a test pins it.
 - The frame has no fixed north, so "north" for a status line or a compass has to be computed from the world's rotation axis when it is needed.
-- Per step the work is three Rodrigues rotations and a re-orthonormalisation, with no allocation. Walking on the plain 6-unit test sphere costs 0.7 ms median and 1.0 ms p95 of frame work (M1 Pro, preview pane), most of it drawing the 48 × 32 test mesh.
+- Per step the work is three Rodrigues rotations and a re-orthonormalisation, with no allocation. Walking on the plain 6-unit test sphere costs 0.7 ms median and 1.0 ms p95 of frame work (M1 Pro), most of it drawing the 48 × 32 test mesh.

@@ -10,7 +10,7 @@ The figure is the one from [elemental](https://github.com/nwangemann/elemental),
 
 ## What you can do
 
-- **Walk a world.** Each world is a small sphere with its real surface map, lit from the Sun's real direction. Worlds with air glow along the horizon and have a sky that brightens by day and gives way to stars at night (its colour is illustrative). Walk all the way round it, over the poles and back.
+- **Walk a world.** Each world is a small sphere with its real surface map, under a Sun drawn at its true apparent size. Worlds with air glow along the horizon and have a sky that brightens by day and gives way to stars at night (its colour is illustrative). Walk all the way round it, over the poles and back.
 - **Feel its gravity.** Space jumps. Every jump leaves the ground at the same speed, so the height and the hang time come straight from the world's surface gravity: 6.1 times as high on the Moon as on Earth, a heavy thud on Jupiter. The first jump after each landing says how it compares.
 - **Hop between worlds.** Press M for the solar system: the Sun, the planets, the Moon and Pluto at today's positions, computed in the browser, on their real tilted axes. Pick one and the figure flies an arc there and drops in. `]` and `[` step outward and inward from the Sun.
 - **Read a world.** The panel ranks it ("Largest planet", "Densest planet"), compares its gravity with the world you came from, and lists every property with its unit and source.
@@ -61,6 +61,7 @@ In the system view, drag or the arrow keys turn the view and the wheel or + and 
 
 - The Sun and Pluto are drawn in plain colours: their maps are not bundled yet.
 - Distances and sizes in the system view are not to scale, and say so.
+- On a world, sunlight comes from a fixed direction chosen to put the landing spot in daylight, at the same strength everywhere. Only the system view follows today's date.
 - The first release covers the Sun (seen, not landed on), the eight planets, the Moon and Pluto. Other moons, small bodies, surface landmarks, terrain relief and time travel are not in it.
 
 ## Run it
@@ -83,7 +84,7 @@ npm run test:pages # the production build under /solar/, as GitHub Pages serves 
 npm run perf       # load and frame-time measurements on the GPU (docs/performance.md)
 npm run shots      # retake the social card and these screenshots from the build on the GPU
 npm run data       # refresh the body data from its sources (network)
-npm run textures   # convert hand-downloaded surface maps to WebP (needs cwebp)
+npm run textures   # convert surface maps in textures-src/ to WebP (needs cwebp)
 ```
 
 CI runs `check`, the browser tests and the base-path test on every push and pull request (`.github/workflows/check.yml`).

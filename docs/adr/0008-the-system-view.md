@@ -23,4 +23,4 @@ Beside walking on a world, the app shows the whole system: the Sun, the eight pl
 - Leaving the system view rebuilds the world, so the figure starts again at the world's spawn point. Travel (picking a world in this view) comes next and builds on the same layout.
   - Amended 2026-11-27 (ADR 9): the figure now keeps its place while the system view is open, and picking a world in it travels there.
 - The logarithmic scale bunches the outer planets together, and their gaps no longer show how vast the outer system is. A true-scale switch is planned for later.
-- The Sun is drawn plain until its map (`2k_sun.jpg`) is bundled.
+- The Sun is drawn in a plain colour: its map is not bundled.
