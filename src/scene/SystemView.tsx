@@ -21,6 +21,7 @@ import {
   orbitEye,
   stepOrbit,
   turnOrbit,
+  fitDistance,
   fitOrbit,
   zoomOrbit,
 } from '../core/orbit.ts';
@@ -54,6 +55,8 @@ const WHEEL_ZOOM = 1.0015;
 /** The first view frames Saturn's orbit (AU) with a margin; the wheel reaches Neptune and Pluto. */
 const FRAME_AU = 10;
 const START_PITCH = (35 * Math.PI) / 180;
+/** Room round Saturn's orbit, for its rings and a label centred on it at the edge. */
+const FRAME_MARGIN = 1.15;
 /** A press that moved less than this many pixels is a click, not a drag. */
 const CLICK_SLOP = 6;
 /** The travelling figure's size against the enlarged worlds, and its trail's samples. */
@@ -400,13 +403,6 @@ function Stars() {
   );
 }
 
-/** Camera distance at which a circle of `radius` round the target fits the narrower field of view. */
-function frameDistance(radius: number, fovDeg: number, aspect: number): number {
-  const v = (fovDeg * Math.PI) / 180;
-  const h = 2 * Math.atan(Math.tan(v / 2) * aspect);
-  return radius / Math.tan(Math.min(v, h) / 2);
-}
-
 /** Drag or arrow keys turn round the Sun, the wheel or + and − zoom. */
 function OrbitCamera({ input }: { input: InputState }) {
   const gl = useThree((s) => s.gl);
@@ -417,7 +413,7 @@ function OrbitCamera({ input }: { input: InputState }) {
     orbit: createOrbit(
       0.6,
       START_PITCH,
-      frameDistance(compressDistance(FRAME_AU) * 1.15, fov, aspect),
+      fitDistance(compressDistance(FRAME_AU) * FRAME_MARGIN, START_PITCH, fov, aspect),
     ),
     intent: createIntent(),
     eye: { x: 0, y: 0, z: 0 },
@@ -428,7 +424,10 @@ function OrbitCamera({ input }: { input: InputState }) {
 
   useEffect(() => {
     if (state.zoomed.by) return;
-    fitOrbit(state.orbit, frameDistance(compressDistance(FRAME_AU) * 1.15, fov, aspect));
+    fitOrbit(
+      state.orbit,
+      fitDistance(compressDistance(FRAME_AU) * FRAME_MARGIN, START_PITCH, fov, aspect),
+    );
   }, [state, fov, aspect]);
 
   useEffect(() => {

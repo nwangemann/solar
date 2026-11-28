@@ -3,6 +3,7 @@ import {
   ORBIT_LIMITS,
   ORBIT_SNAP,
   createOrbit,
+  fitDistance,
   fitOrbit,
   orbitEye,
   stepOrbit,
@@ -63,5 +64,36 @@ describe('orbit camera', () => {
     expect(s.yaw).toBe(1);
     expect(s.pitch).toBeCloseTo(0.8, 12);
     expect(s.distance).toBeCloseTo(50, 9);
+  });
+
+  it('fits a whole tilted orbit on screen, near side included', () => {
+    const pitch = (35 * Math.PI) / 180;
+    for (const aspect of [16 / 9, 1, 375 / 812]) {
+      const d = fitDistance(100, pitch, 50, aspect);
+      const tanV = Math.tan((50 * Math.PI) / 360);
+      let worst = 0;
+      for (let i = 0; i < 360; i++) {
+        const a = (i * Math.PI) / 180;
+        const x = 100 * Math.cos(a);
+        const z = 100 * Math.sin(a);
+        const depth = d - z * Math.cos(pitch);
+        const sy = -z * Math.sin(pitch);
+        worst = Math.max(
+          worst,
+          Math.abs(x) / (tanV * aspect * depth),
+          Math.abs(sy) / (tanV * depth),
+        );
+      }
+      // Fills the narrower side to within a degree's sampling, never past it.
+      expect(worst).toBeLessThanOrEqual(1.001);
+      expect(worst).toBeGreaterThan(0.98);
+    }
+  });
+
+  it('stands further back for a portrait screen', () => {
+    const pitch = (35 * Math.PI) / 180;
+    expect(fitDistance(100, pitch, 50, 375 / 812)).toBeGreaterThan(
+      fitDistance(100, pitch, 50, 16 / 9),
+    );
   });
 });

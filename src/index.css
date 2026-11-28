@@ -41,6 +41,13 @@ body {
   color: #9da7b3;
 }
 
+/* On a phone the title alone fits beside the view button; the tagline would run under it. */
+@media (max-width: 40rem) {
+  .hud p {
+    display: none;
+  }
+}
+
 .notice {
   position: fixed;
   left: 50%;
@@ -808,7 +815,8 @@ body {
 /* The key map (ui/KeyHelp.tsx): a button under the title and a modal list of every key. */
 .keys-open {
   position: fixed;
-  top: 4.25rem;
+  /* Clear of the title's backing (which ends at about 4.1rem) by about half a rem. */
+  top: 4.75rem;
   left: 1.25rem;
   z-index: 1;
   display: inline-flex;
@@ -963,5 +971,15 @@ body {
     top: auto;
     bottom: 4.5rem;
     transform: translateX(-50%);
+  }
+}
+
+/* On a touch screen with no keyboard in sight, the key chips on buttons only take room. */
+@media (hover: none) {
+  .view-hud kbd,
+  .explorer-open kbd,
+  .panel-open kbd,
+  .keys-open kbd {
+    display: none;
   }
 }
