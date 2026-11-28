@@ -173,6 +173,18 @@ export function referenceWorld(id: BodyId, last: BodyId | null): BodyId {
   return id === 'earth' ? 'moon' : 'earth';
 }
 
+/**
+ * The panel's gravity line: compared with the last world, or with Earth at first. On Earth
+ * before any trip there is nothing to compare with yet, so it says Earth is the yardstick
+ * ("Gravity 9.8 m/s², the yardstick for other worlds") rather than measuring it by the Moon.
+ */
+export function gravityLine(id: BodyId, last: BodyId | null): string {
+  if (id === 'earth' && (last === null || last === 'earth')) {
+    return `Gravity ${formatGravity(need('earth').gravityMS2)} m/s², the yardstick for other worlds`;
+  }
+  return gravityComparison(id, referenceWorld(id, last));
+}
+
 /** "Gravity 0.38× Earth", "Gravity about the same as Venus". */
 export function gravityComparison(id: BodyId, reference: BodyId): string {
   const said = compareWith(

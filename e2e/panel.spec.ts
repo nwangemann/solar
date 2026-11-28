@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test';
 // The world panel: it names the world, ranks it, compares its gravity with the last world,
 // lists properties with units and sources, and closes and reopens from the keyboard.
 
-test('names Earth, ranks it and compares it with the Moon at first', async ({ page }) => {
+test('names Earth, ranks it and calls it the yardstick at first', async ({ page }) => {
   await page.goto('/#/earth');
   const panel = page.getByRole('complementary', { name: 'Earth' });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('list', { name: 'Highlights' })).toHaveText(
-    /Densest planet\s*Gravity 6\.1× the Moon/,
+    /Densest planet\s*Gravity 9\.8 m\/s², the yardstick for other worlds/,
   );
   await expect(panel.getByRole('tabpanel')).toContainText('149.6 million km');
 });

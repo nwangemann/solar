@@ -48,6 +48,7 @@ import { Sky } from './Sky.tsx';
 import { SphereWalker } from './SphereWalker.tsx';
 import { SurfaceCamera } from './SurfaceCamera.tsx';
 import { TapToWalk } from './TapToWalk.tsx';
+import { FirstStepProbe, WalkHint } from './WalkHint.tsx';
 import { WhereaboutsProbe } from './WhereaboutsProbe.tsx';
 import { WorldSurface } from './WorldSurface.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
@@ -86,6 +87,8 @@ export function Scene() {
   const onPerf = usePerfOverlay();
   // The screen-reader status line: where on the world the figure is (WhereaboutsProbe).
   const whereLine = useRef<HTMLParagraphElement>(null);
+  // The first-visit hint, faded by the walker's first step (WalkHint.tsx).
+  const hint = useRef<HTMLParagraphElement>(null);
   return (
     <>
       <Canvas
@@ -114,6 +117,7 @@ export function Scene() {
             stick={stick}
             walk={walk}
             whereLine={whereLine}
+            hint={hint}
           />
         )}
         <QualityGovernor />
@@ -123,6 +127,7 @@ export function Scene() {
       <p ref={whereLine} id="whereabouts" className="visually-hidden" aria-live="polite" />
       {view === 'system' && <SystemLabels here={id} />}
       {view === 'world' && <Joystick stick={stick} />}
+      {view === 'world' && <WalkHint hint={hint} />}
       <ViewHud view={view} where={nameInSentence(id)} />
     </>
   );
@@ -259,12 +264,14 @@ function World({
   stick,
   walk,
   whereLine,
+  hint,
 }: {
   look: WorldLook;
   input: InputState;
   stick: Stick;
   walk: Walk;
   whereLine: RefObject<HTMLParagraphElement | null>;
+  hint: RefObject<HTMLParagraphElement | null>;
 }) {
   const { controller, jump, surface, target } = walk;
   // At the end of a trip the figure drops in from above, before the first frame is drawn.
@@ -308,6 +315,7 @@ function World({
         where={nameInSentence(look.id)}
         line={whereLine}
       />
+      <FirstStepProbe controller={controller} jump={jump} hint={hint} />
       <TapToWalk target={target} radius={surface.radius} cap={cap} />
       <SurfaceCamera surface={surface} jump={jump} />
       <Sky look={look} surface={surface} />

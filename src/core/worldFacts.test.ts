@@ -4,6 +4,7 @@ import {
   formatGravity,
   formatNumber,
   gravityComparison,
+  gravityLine,
   kindLine,
   listOf,
   ordinal,
@@ -61,6 +62,13 @@ describe('comparison with the last world', () => {
     // Saturn 9.0 and Earth 9.8: 0.92, not the same; Earth and itself are.
     expect(gravityComparison('saturn', 'earth')).toBe('Gravity 0.92× Earth');
     expect(gravityComparison('earth', 'earth')).toBe('Gravity about the same as Earth');
+  });
+
+  it('calls Earth the yardstick before any trip, and compares after one', () => {
+    expect(gravityLine('earth', null)).toBe('Gravity 9.8 m/s², the yardstick for other worlds');
+    expect(gravityLine('earth', 'moon')).toBe('Gravity 6.1× the Moon');
+    expect(gravityLine('mars', null)).toBe('Gravity 0.38× Earth');
+    expect(gravityLine('mars', 'jupiter')).toBe(gravityComparison('mars', 'jupiter'));
   });
 });
 

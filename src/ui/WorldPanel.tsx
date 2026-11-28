@@ -11,12 +11,11 @@ import { bodyById } from '../core/bodies/index.ts';
 import { accentTokens } from '../core/palette.ts';
 import {
   SOURCES,
-  gravityComparison,
+  gravityLine,
   kindLine,
   overviewFacts,
   propertyGroups,
   rankLine,
-  referenceWorld,
   sourcesOf,
   type Fact,
 } from '../core/worldFacts.ts';
@@ -99,7 +98,6 @@ export default function WorldPanel() {
     );
   }
 
-  const reference = referenceWorld(id, previousWorld());
   return (
     <aside
       ref={panel}
@@ -133,7 +131,7 @@ export default function WorldPanel() {
       </header>
       <ul className="panel-highlights" aria-label="Highlights">
         <li className="panel-rank">{rankLine(id, WORLD_IDS)}</li>
-        <li className="panel-compared">{gravityComparison(id, reference)}</li>
+        <li className="panel-compared">{gravityLine(id, previousWorld())}</li>
       </ul>
       {WORLDS[id].ground === 'platform' && (
         <p className="panel-note">

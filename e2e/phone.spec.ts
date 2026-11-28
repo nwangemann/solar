@@ -42,6 +42,7 @@ test('the header, the panel and the system view line stay apart, without key chi
   await expect(scene).toHaveAttribute('aria-label', /^On Saturn\./);
   await expect(page.getByRole('complementary', { name: 'Saturn' })).toBeVisible();
   await expectApart(page, ['.hud', '.view-hud button', '.panel']);
+  await expectApart(page, ['.explorer-open', '.credits', '.walk-hint']);
   await expect(page.locator('.view-hud kbd')).toBeHidden();
   await expect(page.locator('.explorer-open kbd')).toBeHidden();
   await expectAxeClean(page);

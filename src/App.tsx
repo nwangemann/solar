@@ -36,7 +36,9 @@ export function App() {
       </Suspense>
       <NoticeLine />
       <footer className="credits">
-        Surface maps: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>,{' '}
+        <span className="credits-long">Surface maps</span>
+        <span className="credits-short">Maps</span>:{' '}
+        <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>,{' '}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
       </footer>
     </>
