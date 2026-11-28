@@ -21,7 +21,8 @@
     "prepare": "husky || true",
     "data": "node scripts/build-bodies.ts && prettier --write src/data/bodies.json",
     "textures": "node scripts/build-textures.ts",
-    "test:pages": "playwright test --config playwright.pages.config.ts --trace off"
+    "test:pages": "playwright test --config playwright.pages.config.ts --trace off",
+    "shots": "playwright test --config playwright.shots.config.ts --trace off"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

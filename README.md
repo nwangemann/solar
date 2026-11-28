@@ -40,6 +40,7 @@ Then open http://localhost:5173 (add `#/earth`, `#/jupiter` and so on to pick a 
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
 npm run test:e2e   # production build in headless Chromium
 npm run test:pages # the production build under /solar/, as GitHub Pages serves it
+npm run shots      # retake the social card from the build on the GPU (by hand, after visible changes)
 npm run perf       # load and frame-time measurements on the GPU (docs/performance.md)
 npm run data       # refresh the body data from its sources (network)
 npm run textures   # convert hand-downloaded surface maps to WebP (needs cwebp)

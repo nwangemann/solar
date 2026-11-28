@@ -98,6 +98,13 @@ body {
   color: inherit;
 }
 
+.noscript {
+  max-width: 34rem;
+  margin: 6rem auto 0;
+  padding: 0 1rem;
+  color: #e6edf3;
+}
+
 .credits-short {
   display: none;
 }

@@ -30,3 +30,12 @@ GitHub Pages, deployed by `.github/workflows/deploy.yml`, copied from elemental:
 - A release is: move the changelog's Unreleased entries under the version, set `version` in `package.json`, tag `vX.Y.Z`, push the tag.
 - A new absolute URL that skips Vite breaks under `/solar/`; `npm run test:pages` catches it.
 - Pages sets its own short cache headers; Vite's hashed file names keep updates safe. Surface maps are not hashed (`public/textures/`), so a changed map can take a few minutes to reach a returning visitor.
+
+## Amendment, 2026-11-27: link previews
+
+A shared link should unfurl with a picture and a sentence, and link-preview crawlers need absolute URLs, so they point at the Pages address:
+
+- `index.html` carries `og:*` and `twitter:card` tags, a canonical link and `theme-color`, with `og:url` and `og:image` under `package.json`'s `homepage`. A `<noscript>` line says the page needs JavaScript.
+- The card is `public/social-card.jpg`, 1280 × 640, a JPEG under 300 KB (about 67 KB): the figure on Saturn's platform under the rings, with the title and the map credit. `npm run shots` (`playwright.shots.config.ts`, `e2e/shots/`) takes it from the production build in Chromium on the GPU, with the buttons and panel hidden; it is run by hand after a visible change, not in CI.
+- `scripts/share-meta.test.ts` checks that the tags exist, that their URLs match `homepage`, and that the card is bundled at the size the tags state.
+- If the repository or its Pages address changes, `homepage` and these tags change with it.

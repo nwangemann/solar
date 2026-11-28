@@ -4,13 +4,38 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1117" />
     <title>solar — walk the solar system</title>
     <meta
       name="description"
       content="Walk a little figure across the worlds of the solar system and feel each one's gravity."
     />
+    <!-- Link previews: shared links need absolute URLs, the Pages address (ADR 15). -->
+    <link rel="canonical" href="https://nwangemann.github.io/solar/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="solar" />
+    <meta property="og:title" content="solar — walk the solar system" />
+    <meta
+      property="og:description"
+      content="A little figure walks round every planet, the Moon and Pluto under its real gravity, then flies between them where they are today. Real NASA data, in the browser."
+    />
+    <meta property="og:url" content="https://nwangemann.github.io/solar/" />
+    <meta property="og:image" content="https://nwangemann.github.io/solar/social-card.jpg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="The small figure standing on Saturn's cloud-top platform, with the rings arching across the sky."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <noscript>
+      <p class="noscript">
+        solar needs JavaScript to draw the worlds and run the figure. The data comes from NASA's
+        planetary fact sheets.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

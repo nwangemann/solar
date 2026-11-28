@@ -12,4 +12,4 @@
 
 ## Images
 
-- **Solar System Scope textures** (INOVE): surface and cloud-top maps of Mercury, Venus, Earth, the Moon, Mars, Jupiter, Saturn, Uranus and Neptune, Venus's cloud tops, and Saturn's ring map, resized and converted to WebP in `public/textures/` (the list and sizes are in `docs/data-sources.md`). Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Source: https://www.solarsystemscope.com/textures/. The app credits them on screen.
+- **Solar System Scope textures** (INOVE): surface and cloud-top maps of Mercury, Venus, Earth, the Moon, Mars, Jupiter, Saturn, Uranus and Neptune, Venus's cloud tops, and Saturn's ring map, resized and converted to WebP in `public/textures/` (the list and sizes are in `docs/data-sources.md`). Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Source: https://www.solarsystemscope.com/textures/. The app credits them on screen. The link-preview card `public/social-card.jpg` is a screenshot of the app that shows Saturn's maps, with the same credit in its corner.

@@ -5,8 +5,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   // The measurements in e2e/perf run on their own (`npm run perf`), and so does the build under
-  // the Pages base path in e2e/pages (`npm run test:pages`).
-  testIgnore: ['**/perf/**', '**/pages/**'],
+  // the Pages base path in e2e/pages (`npm run test:pages`), and the screenshots in e2e/shots
+  // (`npm run shots`).
+  testIgnore: ['**/perf/**', '**/pages/**', '**/shots/**'],
   fullyParallel: true,
   // CI renders WebGL on the CPU: one worker keeps two scenes from sharing it.
   ...(process.env.CI ? { workers: 1 } : {}),
