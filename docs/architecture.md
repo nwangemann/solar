@@ -11,7 +11,7 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 | `src/ui`    | The DOM interface: panels, explorer, help                                              | `core`, `state`             |
 | `src/state` | App state shared by the scene and the interface                                        | `core`                      |
 | `src/data`  | Generated, committed data files                                                        | —                           |
-| `scripts`   | Build-time tools: data fetch, size and docs checks                                     | `core`                      |
+| `scripts`   | Build-time tools: data fetch, map conversion, size and docs checks, asset budget tests | `core`                      |
 
 `src/core` has no React, three or DOM imports, so its logic runs and is tested in Node.
 
@@ -58,4 +58,10 @@ solar is a single-page browser app with no backend. Everything it shows is compu
 
 - **Unit tests** (Vitest) next to each `src/core` module. `figure.test.ts` pins the figure's sizes, colours and motion values to elemental's. The data parsers run against the raw source documents in `src/core/bodies/__fixtures__`, and a test validates the committed data against the schema.
 - **Browser tests** (Playwright) in `e2e/`, against the production build on port 4176: the app loads, every world opens from its link and names itself, a link change switches world, the first jumps on the Moon and Earth announce their comparisons, and the world panel ranks and compares worlds, lists properties with sources and opens and closes from the keyboard, the explorer searches, filters, sorts, lists every body in a table and travels to the chosen one, `?` opens and closes the key map, `]` and `[` step through the worlds from the Sun, and on a phone a drag shows the joystick, the header, panel and system view line stay apart without key chips, and the system view frames Saturn's orbit (`phone.spec.ts`); the first-visit hint shows in the right words and fades on the first step (`hint.spec.ts`). The smoke test loads on Earth, travels to the Moon and finds its panel; `a11y.spec.ts` runs axe (WCAG 2.2 AA) and an AA contrast check over the scene (`contrast.ts`) on every view, tours every focus stop by keyboard and checks the status line; `fallback.spec.ts` runs the page without WebGL.
+- **Asset tests** in `scripts/`, run with the unit tests: `texture-budget.test.ts` holds the maps to ADR 7's budget and checks every requested map exists, `share-meta.test.ts` checks the link-preview tags against `homepage` and the card's real size, `image-budget.test.ts` caps the README screenshots, and `three-catalogue.test.ts` names any three class the scene uses but the catalogue lacks.
+- **Other Playwright configs:** `npm run perf` (`e2e/perf`, ADR 13), `npm run test:pages` (`e2e/pages`: the build served under `/solar/`, every world's map loads and a deep link opens, ADR 15) and `npm run shots` (`e2e/shots`: retakes `public/social-card.jpg` and `docs/images/*.jpg` on the GPU). The main e2e config leaves these folders out.
 - `npm run check` runs types, lint, formatting, unit tests, `docs:check` (every dependency documented) and `size:check` (bundle ceilings); the pre-commit hook and CI run it.
+
+## Release
+
+`.github/workflows/check.yml` runs the checks, the browser tests and the base-path test on every push to `main` and every pull request. `.github/workflows/deploy.yml` builds with `--base "/<repo>/"` and publishes to GitHub Pages when a `v*` tag is pushed, or by hand for a given tag, so work on `main` between releases is never deployed (ADR 15). Texture URLs go through `import.meta.env.BASE_URL`, so the same build works at `/` and under the repository's path. `index.html` carries the Open Graph and Twitter card tags, the theme colour and a `<noscript>` line; the card image is `public/social-card.jpg`. Versions follow the changelog.

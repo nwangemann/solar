@@ -6,12 +6,12 @@ The budget is in [standards](standards.md) and the decisions behind this page in
 
 | What                                | Budget                      | Today (2026-11-27)                 | Checked by                       |
 | ----------------------------------- | --------------------------- | ---------------------------------- | -------------------------------- |
-| JavaScript, gzipped: shell / total  | 100 / 450 KB                | 68 / 305 KB (ceilings 68 / 306 KB) | `npm run size:check` (in check)  |
+| JavaScript, gzipped: shell / total  | 100 / 450 KB                | 68 / 306 KB (ceilings 68 / 306 KB) | `npm run size:check` (in check)  |
 | Maps on arriving at a world         | 500 KB                      | 425 KB at most (the Moon)          | `texture-budget.test.ts` (check) |
 | Maps when the system view opens     | 500 KB                      | 52 KB                              | `texture-budget.test.ts` (check) |
 | All bundled maps                    | 3 MB                        | 1.3 MB                             | `texture-budget.test.ts` (check) |
-| Time to first move, fast connection | 2 s                         | 0.52 s                             | `npm run perf`                   |
-| Frame work, p95, every scene        | 8 ms (60 fps needs 16.7 ms) | 1.8 ms at most                     | `npm run perf`                   |
+| Time to first move, fast connection | 2 s                         | 0.53 s                             | `npm run perf`                   |
+| Frame work, p95, every scene        | 8 ms (60 fps needs 16.7 ms) | 2.7 ms at most (a trip)            | `npm run perf`                   |
 | Draw calls per frame                | under 50                    | 33 at most (a trip)                | `npm run perf`                   |
 
 ## How it is measured
@@ -32,20 +32,20 @@ The budget is in [standards](standards.md) and the decisions behind this page in
 
 ## The latest run
 
-2026-11-27, `npm run perf` on an M1 Pro (Apple GPU), Chromium at a pixel ratio of 2:
+2026-11-27, at the 0.1.0 release, `npm run perf` on an M1 Pro (Apple GPU), Chromium at a pixel ratio of 2:
 
 | Measurement              | Median | p95    | Worst  | Draw calls |
 | ------------------------ | ------ | ------ | ------ | ---------- |
-| Walking on Earth         | 0.4 ms | 0.9 ms | 2.7 ms | 10         |
-| Walking on the Moon      | 0.3 ms | 0.8 ms | 1.1 ms | 10         |
-| Walking on Saturn        | 0.5 ms | 1.1 ms | 2.1 ms | 15         |
-| System view, turn + zoom | 0.7 ms | 1.6 ms | 15 ms  | 25         |
-| Trip, Earth to Saturn    | 0.8 ms | 1.8 ms | 39 ms  | 33         |
+| Walking on Earth         | 0.5 ms | 1.4 ms | 2.7 ms | 10         |
+| Walking on the Moon      | 0.5 ms | 1.3 ms | 1.8 ms | 10         |
+| Walking on Saturn        | 0.6 ms | 1.9 ms | 3.3 ms | 15         |
+| System view, turn + zoom | 0.7 ms | 2.2 ms | 14 ms  | 25         |
+| Trip, Earth to Saturn    | 1.8 ms | 2.7 ms | 36 ms  | 33         |
 
 | Load (median of three, ms from navigation) | First paint | Scene chunk arrives | First move | Earth's map arrives |
 | ------------------------------------------ | ----------- | ------------------- | ---------- | ------------------- |
-| Fast connection                            | 140         | 260                 | 522        | 609                 |
-| Slow connection (mobile profile)           | 724         | 1983                | 2088       | 2770                |
+| Fast connection                            | 140         | 262                 | 528        | 612                 |
+| Slow connection (mobile profile)           | 712         | 2011                | 2127       | 2814                |
 
 The worst frame of a trip is the landing: the new world's shaders and maps go to the GPU in that frame, one dropped frame as the drop starts. On the slow connection the scene chunk (about 190 KB gzipped of three and React Three Fiber) is most of the wait.
 

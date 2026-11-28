@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 — 2026-11-27
+
+The first release.
+
 - The README shows the app: screenshots of a jump on the Moon, the system view, the explorer's table, Earth's panel, Saturn's rings and a phone, taken from the build by `npm run shots` and held to a size budget, with the controls, how it works and its limits.
 - Shared links unfurl with a card (the figure under Saturn's rings), a title and a sentence; the browser bar takes the scene's dark colour, and a page without JavaScript says what it needs.
 - Releases deploy to GitHub Pages when a `v*` tag is pushed, built under the repository's path; `npm run test:pages` serves the build under `/solar/` and fails on any request that misses it. The Sun and Pluto, which have no bundled map yet, no longer request one, so the page asks for no missing files.
