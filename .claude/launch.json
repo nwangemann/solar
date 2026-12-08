@@ -15,9 +15,9 @@
       "runtimeExecutable": "/bin/zsh",
       "runtimeArgs": [
         "-c",
-        "export PATH=$HOME/.local/node/bin:$PATH && npm run build && npx vite preview --port 4177 --strictPort"
+        "export PATH=$HOME/.local/node/bin:$PATH && npm run build && npx vite preview --port 4181 --strictPort"
       ],
-      "port": 4177
+      "port": 4181
     }
   ]
 }

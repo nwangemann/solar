@@ -23,7 +23,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 
 ## Preview pane
 
-The repo's `.claude/launch.json` defines `solar-web` on port 5176, so it does not clash with elemental (5174) or soundscape (5175), and `solar-build` (port 4177) for the production build.
+The repo's `.claude/launch.json` defines `solar-web` on port 5176, so it does not clash with elemental (5174) or soundscape (5175), and `solar-build` (port 4181) for the production build.
 
 If `preview_start` fails with "Port 5176 is already in use", another session's server is serving this folder: open `http://localhost:5176/` with `preview_start {url}` instead.
 
