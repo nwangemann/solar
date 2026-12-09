@@ -109,6 +109,17 @@ Move the changelog's Unreleased entries under a new version heading, set `versio
 - [Performance](docs/performance.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
 
+## Data
+
+| Source                                                                      | What the app uses it for                                                             | Terms                             |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------- |
+| [NASA NSSDCA fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Each world's size, mass, gravity, day and orbit; the Sun's data; Saturn's ring radii | US government work, public domain |
+| [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html)          | A check on the fact sheets at build time; nothing is shipped                         | US government work, public domain |
+| [Wikidata](https://www.wikidata.org/)                                       | Discoverers and discovery dates of Uranus, Neptune and Pluto                         | CC0                               |
+| [Solar System Scope](https://www.solarsystemscope.com/textures/)            | Surface maps and Saturn's rings                                                      | CC BY 4.0, credited on screen     |
+
+Body data is fetched at build time and committed; planet positions are computed in the browser by astronomy-engine (MIT). Fields and versions are in [docs/data-sources.md](docs/data-sources.md), credits in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Licence
 
 MIT. Data comes from NASA (public domain) and Wikidata (CC0); surface maps are by [Solar System Scope](https://www.solarsystemscope.com/textures/) under CC BY 4.0. Everything third-party is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
