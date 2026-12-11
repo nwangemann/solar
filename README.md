@@ -75,24 +75,6 @@ npm run dev
 
 Then open http://localhost:5173 (add `#/earth`, `#/jupiter` and so on to pick a world).
 
-## Check it
-
-```bash
-npm run check      # types, lint, formatting, unit tests, docs, bundle size
-npm run test:e2e   # production build in headless Chromium, with the axe audit
-npm run test:pages # the production build under /solar/, as GitHub Pages serves it
-npm run perf       # load and frame-time measurements on the GPU (docs/performance.md)
-npm run shots      # retake the social card and these screenshots from the build on the GPU
-npm run data       # refresh the body data from its sources (network)
-npm run textures   # convert surface maps in textures-src/ to WebP (needs cwebp)
-```
-
-CI runs `check`, the browser tests and the base-path test on every push and pull request (`.github/workflows/check.yml`).
-
-## Release
-
-Move the changelog's Unreleased entries under a new version heading, set `version` in `package.json`, then tag and push, for example `git tag v0.1.0 && git push origin v0.1.0`. The tag deploys itself to GitHub Pages (`.github/workflows/deploy.yml`, [ADR 15](docs/adr/0015-pages-deploy.md)); `main` alone never goes live.
-
 ## Stack
 
 - [three.js](https://threejs.org/) through [React Three Fiber](https://r3f.docs.pmnd.rs/) for the scene, React 19 for the interface
@@ -107,6 +89,7 @@ Move the changelog's Unreleased entries under a new version heading, set `versio
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
 - [Performance](docs/performance.md)
+- [Development: checks, releases and upkeep](docs/development.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
 
 ## Data

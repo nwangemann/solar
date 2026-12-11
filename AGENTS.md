@@ -13,3 +13,4 @@ three.js, React Three Fiber and astronomy-engine change quickly. Do not code fro
 - The figure is elemental's: its shape, colours and motion stay identical unless a decision record says otherwise.
 - Every number shown has a unit and a source; anything not to scale says so.
 - Every data source goes in `docs/data-sources.md`, every dependency in `docs/dependencies.md`, every bundled asset in `THIRD_PARTY_NOTICES.md`.
+- `README.md` is the front page, for visitors and users only: what the project is, what it does, how to use and run it, data credits, known limits in a user's words, docs links, licence. Checks, tests, CI, release steps, upkeep scripts, debug flags, repository layout, and anything about agents, plans or how something was verified go in `docs/development.md`, never in the README. `docs:check` enforces it: fix the README, do not loosen the check.
